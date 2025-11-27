@@ -1,0 +1,14 @@
+{
+  "workspace": {
+    "id": "d198ebf5-d045-4ba1-88d4-e2361c124326"
+  },
+  "entities": {
+    "collections": [
+      "..\\postman\\collections\\FoodEarth.postman_collection.json"
+    ],
+    "environments": [],
+    "specs": [],
+    "flows": [],
+    "globals": []
+  }
+}
