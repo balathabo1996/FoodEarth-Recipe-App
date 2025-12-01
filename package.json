@@ -19,5 +19,13 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "commonjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/balathabo1996/FoodEarth-Recipe-App.git"
+  },
+  "bugs": {
+    "url": "https://github.com/balathabo1996/FoodEarth-Recipe-App/issues"
+  },
+  "homepage": "https://github.com/balathabo1996/FoodEarth-Recipe-App#readme"
 }

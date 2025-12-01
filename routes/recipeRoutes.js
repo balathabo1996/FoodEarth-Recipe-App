@@ -1,19 +1,30 @@
-// routes/recipeRoutes.js
-
 const express = require("express");
 const router = express.Router();
 
 const {
   getAllRecipes,
-  getRecipeById
+  getRecipeById,
+  createRecipe,
+  updateRecipe,
+  deleteRecipe,
 } = require("../controllers/recipeController");
 
-//Routes for Recipes
+// =============================
+// CRUD ROUTES
+// =============================
 
-// GET all recipes
+// CREATE
+router.post("/", createRecipe);
+
+// READ
 router.get("/", getAllRecipes);
-
-// GET recipe by RecipeId
 router.get("/:id", getRecipeById);
+
+// UPDATE
+router.put("/:id", updateRecipe);
+router.patch("/:id", updateRecipe);
+
+// DELETE
+router.delete("/:id", deleteRecipe);
 
 module.exports = router;

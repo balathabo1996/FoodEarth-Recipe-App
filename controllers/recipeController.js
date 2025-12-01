@@ -1,11 +1,8 @@
-// controllers/recipeController.js
-
 const Recipe = require("../models/recipe");
 
-// Helper: validate MongoDB ObjectId
-const isValidObjectId = (id) => /^[0-9a-fA-F]{24}$/.test(id);
-
-//GET ALL RECIPES
+// ===============================
+// GET ALL RECIPES (with pagination + filters)
+// ===============================
 exports.getAllRecipes = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -37,25 +34,72 @@ exports.getAllRecipes = async (req, res) => {
       data: recipes,
     });
   } catch (err) {
-    console.error(err);
     res.status(500).json({ error: "Server error" });
   }
 };
 
-//GET RECIPE BY ID
+// ===============================
+// GET RECIPE BY ID
+// ===============================
 exports.getRecipeById = async (req, res) => {
-  const id = req.params.id;
-
   try {
     const recipe = await Recipe.findOne({
-      $or: [{ RecipeId: parseInt(id) }, { RecipeId: id }]
+      $or: [{ RecipeId: parseInt(req.params.id) }, { RecipeId: req.params.id }],
     });
 
     if (!recipe) return res.status(404).json({ error: "Recipe not found" });
 
     res.json(recipe);
   } catch (err) {
-    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+};
+
+// ===============================
+// CREATE NEW RECIPE
+// ===============================
+exports.createRecipe = async (req, res) => {
+  try {
+    const recipe = new Recipe(req.body);
+    await recipe.save();
+    res.status(201).json({ message: "Recipe created", data: recipe });
+  } catch (err) {
+    res.status(400).json({ error: "Invalid data", details: err.message });
+  }
+};
+
+// ===============================
+// UPDATE RECIPE (PUT/PATCH)
+// ===============================
+exports.updateRecipe = async (req, res) => {
+  try {
+    const updated = await Recipe.findOneAndUpdate(
+      { RecipeId: req.params.id },
+      req.body,
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) return res.status(404).json({ error: "Recipe not found" });
+
+    res.json({ message: "Recipe updated", data: updated });
+  } catch (err) {
+    res.status(400).json({ error: "Invalid update", details: err.message });
+  }
+};
+
+// ===============================
+// DELETE RECIPE
+// ===============================
+exports.deleteRecipe = async (req, res) => {
+  try {
+    const deleted = await Recipe.findOneAndDelete({
+      RecipeId: req.params.id,
+    });
+
+    if (!deleted) return res.status(404).json({ error: "Recipe not found" });
+
+    res.json({ message: "Recipe deleted", data: deleted });
+  } catch (err) {
     res.status(500).json({ error: "Server error" });
   }
 };
