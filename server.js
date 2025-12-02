@@ -26,6 +26,10 @@ app.engine(
     defaultLayout: "main",
     layoutsDir: path.join(__dirname, "views/layouts"),
     partialsDir: path.join(__dirname, "views/partials"),
+    helpers: {
+      json: (context) => JSON.stringify(context),
+      eq: (a, b) => a === b,
+    },
   })
 );
 app.set("view engine", "hbs");
@@ -69,7 +73,16 @@ process.on("SIGINT", gracefulShutdown);
 process.on("SIGTERM", gracefulShutdown);
 
 // Home routes
-app.use("/", recipeRoutes);
+app.get("/", (req, res) => {
+  res.render("home", {
+    title: "Home",
+    active: { home: true } 
+  });
+});
+
+
+// View routes
+app.use("/recipes", recipeRoutes);
 
 // API routes
 app.use("/api/recipes", recipeRoutes);

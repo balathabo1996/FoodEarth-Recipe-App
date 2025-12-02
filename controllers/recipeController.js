@@ -1,105 +1,174 @@
-const Recipe = require("../models/recipe");
+const Recipes = require("../models/recipe");
 
-// ===============================
-// GET ALL RECIPES (with pagination + filters)
-// ===============================
-exports.getAllRecipes = async (req, res) => {
+// List All
+exports.allRecipes = async (req, res, next) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 20;
-    const skip = (page - 1) * limit;
-
-    const filter = {};
-
-    if (req.query.category) {
-      filter.RecipeCategory = { $regex: req.query.category, $options: "i" };
-    }
-
-    if (req.query.search) {
-      filter.Name = { $regex: req.query.search, $options: "i" };
-    }
-
-    if (req.query.vegetarian) {
-      filter.IsVegetarian = req.query.vegetarian === "true";
-    }
-
-    const recipes = await Recipe.find(filter).skip(skip).limit(limit);
-    const total = await Recipe.countDocuments(filter);
-
-    res.json({
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-      data: recipes,
+    const recipes = await Recipes.find().limit(100).lean();
+    res.render("recipes/list", {
+      title: "All Recipes",
+      recipes,
+      active: { list: true },
     });
   } catch (err) {
-    res.status(500).json({ error: "Server error" });
+    next(err);
   }
 };
 
-// ===============================
-// GET RECIPE BY ID
-// ===============================
-exports.getRecipeById = async (req, res) => {
+// Render Search Page
+exports.renderSearchPage = (req, res) => {
+  res.render("recipes/search", {
+    title: "Search Recipe",
+    result: null,
+    active: { search: true }
+  });
+};
+
+// Search by name
+exports.searchByName = async (req, res) => {
+  const name = req.body.name;
   try {
-    const recipe = await Recipe.findOne({
-      $or: [{ RecipeId: parseInt(req.params.id) }, { RecipeId: req.params.id }],
+    const results = await Recipes.find({
+      Name: { $regex: name, $options: "i" }
+    }).lean();
+
+    res.render("recipes/search", {
+      title: "Search Recipe",
+      result: results,
+      searched: true,
+      searchQuery: name,
+      active: { search: true }
     });
 
-    if (!recipe) return res.status(404).json({ error: "Recipe not found" });
-
-    res.json(recipe);
   } catch (err) {
-    res.status(500).json({ error: "Server error" });
+    res.render("recipes/search", {
+      title: "Search Recipe",
+      error: "Error searching recipes",
+      active: { search: true }
+    });
   }
 };
 
-// ===============================
-// CREATE NEW RECIPE
-// ===============================
-exports.createRecipe = async (req, res) => {
+// Render Create
+exports.renderCreatePage = (req, res) => {
+  res.render("recipes/create", {
+    title: "Create Recipe",
+    active: { add: true }
+  });
+};
+
+// Create New Recipe
+exports.createRecipe = async (req, res, next) => {
   try {
-    const recipe = new Recipe(req.body);
+    const exist = await Recipes.findOne({ RecipeId: req.body.RecipeId }).lean();
+
+    if (exist) {
+      return res.render("recipes/create", {
+        title: "Create Recipe",
+        error: "Recipe already exists!",
+        active: { add: true },
+        formData: req.body
+      });
+    }
+
+    // Safe handling for Ingredients & Instructions
+    const ingredientsRaw = req.body.Ingredients || "";
+    const instructionsRaw = req.body.RecipeInstructions || "";
+
+    const recipe = new Recipes({
+      RecipeId: req.body.RecipeId,
+      Name: req.body.Name,
+      Category: req.body.Category,
+      Calories: req.body.Calories,
+      isVegetarian: req.body.isVegetarian === "on",
+
+      // Split ingredients by comma
+      Ingredients: ingredientsRaw
+        .split(",")
+        .map(ing => ({ Part: ing.trim() }))
+        .filter(x => x.Part !== ""),
+
+      // Split instructions by newline
+      RecipeInstructions: instructionsRaw
+        .split("\n")
+        .map(inst => inst.trim())
+        .filter(x => x !== "")
+    });
+
     await recipe.save();
-    res.status(201).json({ message: "Recipe created", data: recipe });
+
+    res.render("recipes/create", {
+      title: "Create Recipe",
+      success: "Recipe created successfully!",
+      active: { add: true },
+      formData: {}
+    });
+
   } catch (err) {
-    res.status(400).json({ error: "Invalid data", details: err.message });
+    console.log("Create Recipe Error:", err);
+    next(err);
   }
 };
 
-// ===============================
-// UPDATE RECIPE (PUT/PATCH)
-// ===============================
-exports.updateRecipe = async (req, res) => {
+
+// Render Edit Page
+exports.renderEditPage = async (req, res, next) => {
   try {
-    const updated = await Recipe.findOneAndUpdate(
-      { RecipeId: req.params.id },
-      req.body,
-      { new: true, runValidators: true }
+    const recipe = await Recipes.findById(req.params.id).lean();
+    if (!recipe) return res.redirect("/recipes/list");
+
+    res.render("recipes/edit", {
+      title: "Edit Recipe",
+      recipe,
+      active: { edit: true }
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Update Recipe (same structure as create)
+exports.updateRecipe = async (req, res, next) => {
+  try {
+    const recipeId = req.params.id;  // Using RecipeId, not _id
+
+    await Recipes.findOneAndUpdate(
+      { RecipeId: recipeId },
+      {
+        RecipeId: req.body.RecipeId,
+        Name: req.body.Name,
+        Category: req.body.Category,
+        Calories: req.body.Calories,
+        isVegetarian: req.body.isVegetarian === "on",
+
+        // Ingredients formatting
+        Ingredients: req.body.Ingredients
+          ? req.body.Ingredients.split(",").map((ing) => ({
+              Part: ing.trim()
+            }))
+          : [],
+
+        // Instructions formatting
+        RecipeInstructions: req.body.RecipeInstructions
+          ? req.body.RecipeInstructions.split("\n").map((step) => step.trim())
+          : [],
+      }
     );
 
-    if (!updated) return res.status(404).json({ error: "Recipe not found" });
-
-    res.json({ message: "Recipe updated", data: updated });
+    res.redirect("/recipes/list");
   } catch (err) {
-    res.status(400).json({ error: "Invalid update", details: err.message });
+    console.error(err);
+    next(err);
   }
 };
 
-// ===============================
-// DELETE RECIPE
-// ===============================
-exports.deleteRecipe = async (req, res) => {
+
+
+// Delete
+exports.deleteRecipe = async (req, res, next) => {
   try {
-    const deleted = await Recipe.findOneAndDelete({
-      RecipeId: req.params.id,
-    });
-
-    if (!deleted) return res.status(404).json({ error: "Recipe not found" });
-
-    res.json({ message: "Recipe deleted", data: deleted });
+    await Recipes.findByIdAndDelete(req.params.id);
+    res.redirect("/recipes/list");
   } catch (err) {
-    res.status(500).json({ error: "Server error" });
+    next(err);
   }
 };

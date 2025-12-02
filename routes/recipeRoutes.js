@@ -1,52 +1,23 @@
 const express = require("express");
 const router = express.Router();
-const Recipe = require("../models/recipe");
-const {
-  getAllRecipes,
-  getRecipeById,
-  createRecipe,
-  updateRecipe,
-  deleteRecipe,
-} = require("../controllers/recipeController");
+const recipeController = require("../controllers/recipeController");
 
-// UI: List page
-router.get("/", async (req, res) => {
-  const recipes = await Recipe.find().limit(100);
-  res.render("recipes/list", { recipes });
-});
+// LIST
+router.get("/list", recipeController.allRecipes);
 
-// UI: Create page
-router.get("/create", (req, res) => {
-  res.render("recipes/create");
-});
-
-// UI: Edit page
-router.get("/edit/:id", async (req, res) => {
-  const recipe = await Recipe.findOne({ RecipeId: req.params.id });
-  res.render("recipes/edit", { recipe });
-});
-
-// UI: Details page
-router.get("/:id", async (req, res) => {
-  const recipe = await Recipe.findOne({ RecipeId: req.params.id });
-  res.render("recipes/details", { recipe });
-});
-
-// =============================
-// CRUD ROUTES
-// =============================
+// SEARCH
+router.get("/search", recipeController.renderSearchPage);
+router.post("/search", recipeController.searchByName);
 
 // CREATE
-router.post("/api/recipes", createRecipe);
+router.get("/create", recipeController.renderCreatePage);
+router.post("/create", recipeController.createRecipe);
 
-// READ
-router.get("/api/recipes", getAllRecipes);
-router.get("/api/recipes/:id", getRecipeById);
-
-// UPDATE
-router.put("/api/recipes/:id", updateRecipe);
+// EDIT
+router.get("/edit/:id", recipeController.renderEditPage);
+router.post("/edit/:id", recipeController.updateRecipe);
 
 // DELETE
-router.delete("/api/recipes/:id", deleteRecipe);
+router.post("/delete/:id", recipeController.deleteRecipe);
 
 module.exports = router;

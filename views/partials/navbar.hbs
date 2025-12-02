@@ -1,5 +1,29 @@
-<nav class="navbar">
-    <a href="/">Home</a>
-    <a href="/recipes">Recipes</a>
-    <a href="/recipes/create">Add Recipe</a>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">FoodEarth</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link {{#if active.home}}active{{/if}}" href="/">Home</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {{#if active.list}}active{{/if}}" href="/recipes/list">All Recipes</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {{#if active.add}}active{{/if}}" href="/recipes/create">Add Recipe</a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link {{#if active.search}}active{{/if}}" href="/recipes/search">Search Recipes</a>
+        </li>
+      </ul>
+    </div>
+  </div>
 </nav>

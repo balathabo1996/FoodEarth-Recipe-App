@@ -1,24 +1,46 @@
-<h2>Edit Recipe</h2>
+<h2 class="mb-4">Edit Recipe</h2>
 
-<form action="/recipes/{{recipe.RecipeId}}" method="POST">
+<form action="/recipes/edit/{{recipe.RecipeId}}" method="POST" class="p-4 border rounded shadow-sm bg-light">
 
-    <label>Recipe Name</label>
-    <input type="text" name="Name" value="{{recipe.Name}}" required>
+    <div class="mb-3">
+        <label class="form-label">Recipe ID</label>
+        <input type="number" class="form-control" name="RecipeId" value="{{recipe.RecipeId}}" required>
+    </div>
 
-    <label>Category</label>
-    <input type="text" name="RecipeCategory" value="{{recipe.RecipeCategory}}">
+    <div class="mb-3">
+        <label class="form-label">Recipe Name</label>
+        <input type="text" class="form-control" name="Name" value="{{recipe.Name}}" required>
+    </div>
 
-    <label>Author Name</label>
-    <input type="text" name="AuthorName" value="{{recipe.AuthorName}}">
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <input type="text" class="form-control" name="Category" value="{{recipe.Category}}">
+    </div>
 
-    <label>Calories</label>
-    <input type="number" name="Calories" value="{{recipe.Calories}}">
+    <div class="mb-3">
+        <label class="form-label">Calories</label>
+        <input type="number" class="form-control" name="Calories" value="{{recipe.Calories}}">
+    </div>
 
-    <label>Is Vegetarian?</label>
-    <select name="IsVegetarian">
-        <option value="false" {{#unless recipe.IsVegetarian}}selected{{/unless}}>No</option>
-        <option value="true" {{#if recipe.IsVegetarian}}selected{{/if}}>Yes</option>
-    </select>
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" name="isVegetarian" id="isVegetarian" {{#if recipe.isVegetarian}}checked{{/if}}>
+        <label class="form-check-label" for="isVegetarian">Is Vegetarian?</label>
+    </div>
 
-    <button type="submit" class="btn">Update Recipe</button>
+    <div class="mb-3">
+        <label class="form-label">Ingredients (comma separated)</label>
+        <textarea class="form-control" name="Ingredients" rows="3">{{#each recipe.Ingredients}}{{this.Part}}, {{/each}}</textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Instructions (new line for each step)</label>
+        <textarea class="form-control" name="RecipeInstructions" rows="5">
+{{#each recipe.RecipeInstructions}}{{this}}
+{{/each}}
+        </textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update Recipe</button>
+    <a href="/recipes/list" class="btn btn-secondary ms-2">Cancel</a>
+
 </form>

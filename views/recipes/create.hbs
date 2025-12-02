@@ -1,24 +1,49 @@
 <h2>Add New Recipe</h2>
 
-<form action="/recipes" method="POST">
+<form action="/api/recipes/create" method="POST">
 
-    <label>Recipe Name</label>
-    <input type="text" name="Name" required>
+    <div class="mb-3">
+        <label for="RecipeId" class="form-label">Recipe ID</label>
+        <input type="text" class="form-control" id="RecipeId" name="RecipeId" required>
+    </div>
+    <div class="mb-3">
+        <label for="Name" class="form-label">Recipe Name</label>
+        <input type="text" class="form-control" id="Name" name="Name" required>
+    </div>
 
-    <label>Category</label>
-    <input type="text" name="RecipeCategory">
+    <div class="mb-3">
+        <label for="RecipeCategory" class="form-label">Category</label>
+        <input type="text" class="form-control" id="RecipeCategory" name="RecipeCategory">
+    </div>
 
-    <label>Author Name</label>
-    <input type="text" name="AuthorName">
 
-    <label>Calories</label>
-    <input type="number" name="Calories">
+    <div class="mb-3">
+        <label for="Calories" class="form-label">Calories</label>
+        <input type="number" class="form-control" id="Calories" name="Calories">
+    </div>
 
-    <label>Is Vegetarian?</label>
-    <select name="IsVegetarian">
-        <option value="false">No</option>
-        <option value="true">Yes</option>
-    </select>
+    <div class="mb-3">
+        <label for="IsVegetarian" class="form-label">Is Vegetarian?</label>
+        <select class="form-select" id="IsVegetarian" name="IsVegetarian">
+            <option value="false" selected>No</option>
+            <option value="true">Yes</option>
+        </select>
+    </div>
 
-    <button type="submit" class="btn">Create Recipe</button>
+    <div class="mb-3">
+        <label for="Ingredients" class="form-label">Ingredients</label>
+        <textarea class="form-control" id="Ingredients" name="Ingredients" required></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label>Recipe Instructions</label>
+        <textarea 
+            class="form-control" 
+            name="RecipeInstructions" 
+            rows="5"
+            placeholder="Enter each instruction on a new line" 
+            required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create Recipe</button>
 </form>
