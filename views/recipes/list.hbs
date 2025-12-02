@@ -1,0 +1,36 @@
+<h2>All Recipes</h2>
+
+<form action="/recipes" method="GET" class="search-form">
+    <input type="text" name="search" placeholder="Search recipes..." value="{{search}}">
+    <button type="submit">Search</button>
+</form>
+
+<table class="recipe-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Recipe Name</th>
+            <th>Category</th>
+            <th>Calories</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {{#each recipes}}
+            <tr>
+                <td>{{this.RecipeId}}</td>
+                <td>{{this.Name}}</td>
+                <td>{{this.RecipeCategory}}</td>
+                <td>{{this.Calories}}</td>
+                <td>
+                    <a href="/recipes/{{this.RecipeId}}" class="btn-small">View</a>
+                    <a href="/recipes/edit/{{this.RecipeId}}" class="btn-small">Edit</a>
+                    <form action="/recipes/delete/{{this.RecipeId}}" method="POST" class="inline-form">
+                        <button type="submit" class="btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {{/each}}
+    </tbody>
+</table>

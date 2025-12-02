@@ -1,0 +1,24 @@
+<h2>Edit Recipe</h2>
+
+<form action="/recipes/{{recipe.RecipeId}}" method="POST">
+
+    <label>Recipe Name</label>
+    <input type="text" name="Name" value="{{recipe.Name}}" required>
+
+    <label>Category</label>
+    <input type="text" name="RecipeCategory" value="{{recipe.RecipeCategory}}">
+
+    <label>Author Name</label>
+    <input type="text" name="AuthorName" value="{{recipe.AuthorName}}">
+
+    <label>Calories</label>
+    <input type="number" name="Calories" value="{{recipe.Calories}}">
+
+    <label>Is Vegetarian?</label>
+    <select name="IsVegetarian">
+        <option value="false" {{#unless recipe.IsVegetarian}}selected{{/unless}}>No</option>
+        <option value="true" {{#if recipe.IsVegetarian}}selected{{/if}}>Yes</option>
+    </select>
+
+    <button type="submit" class="btn">Update Recipe</button>
+</form>

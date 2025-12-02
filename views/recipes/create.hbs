@@ -1,0 +1,24 @@
+<h2>Add New Recipe</h2>
+
+<form action="/recipes" method="POST">
+
+    <label>Recipe Name</label>
+    <input type="text" name="Name" required>
+
+    <label>Category</label>
+    <input type="text" name="RecipeCategory">
+
+    <label>Author Name</label>
+    <input type="text" name="AuthorName">
+
+    <label>Calories</label>
+    <input type="number" name="Calories">
+
+    <label>Is Vegetarian?</label>
+    <select name="IsVegetarian">
+        <option value="false">No</option>
+        <option value="true">Yes</option>
+    </select>
+
+    <button type="submit" class="btn">Create Recipe</button>
+</form>
