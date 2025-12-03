@@ -13,6 +13,9 @@ router.post("/search", recipeController.searchByName);
 router.get("/create", recipeController.renderCreatePage);
 router.post("/create", recipeController.createRecipe);
 
+// VIEW
+router.get("/view/:id", recipeController.viewRecipe);
+
 // EDIT
 router.get("/edit/:id", recipeController.renderEditPage);
 router.post("/edit/:id", recipeController.updateRecipe);

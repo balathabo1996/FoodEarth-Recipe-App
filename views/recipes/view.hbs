@@ -1,0 +1,51 @@
+<h2>{{recipe.title}}</h2>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <!-- Image Column -->
+            <div class="col-md-5">
+                <img src="{{recipe.image}}" alt="{{recipe.title}}" class="img-fluid rounded mb-3">
+                {{#if recipe.isVegetarian}}
+                    <span class="badge badge-vegetarian fs-6">Vegetarian</span>
+                {{/if}}
+            </div>
+
+            <!-- Details Column -->
+            <div class="col-md-7">
+                <h4>{{recipe.originCountry}}</h4>
+                <hr>
+
+                <h5>Nutrition Facts</h5>
+                <ul class="list-unstyled">
+                    <li><strong>Calories:</strong> {{recipe.nutrition.calories}}</li>
+                    <li><strong>Protein:</strong> {{recipe.nutrition.protein}}g</li>
+                    <li><strong>Fat:</strong> {{recipe.nutrition.fat}}g</li>
+                </ul>
+
+                <h5>Ingredients</h5>
+                <ul class="list-group list-group-flush mb-3">
+                    {{#each recipe.ingredients}}
+                        <li class="list-group-item bg-transparent">{{this}}</li>
+                    {{/each}}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Instructions Section -->
+        <div class="mt-4 pt-3 border-top">
+            <h5>Instructions</h5>
+            <p style="white-space: pre-wrap;">{{recipe.instructions}}</p>
+        </div>
+
+        <!-- Share Section -->
+        <div class="mt-4 pt-3 border-top">
+            <h5>Share this Recipe</h5>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{shareUrl}}" target="_blank" class="btn btn-sm btn-facebook">Facebook</a>
+                <a href="https://twitter.com/intent/tweet?url={{shareUrl}}&text=Check out this recipe: {{recipe.title}}" target="_blank" class="btn btn-sm btn-twitter">Twitter</a>
+                <a href="https://pinterest.com/pin/create/button/?url={{shareUrl}}&media={{recipe.image}}&description={{recipe.title}}" target="_blank" class="btn btn-sm btn-pinterest">Pinterest</a>
+            </div>
+        </div>
+    </div>
+</div>

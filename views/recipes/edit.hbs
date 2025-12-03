@@ -1,46 +1,67 @@
-<h2 class="mb-4">Edit Recipe</h2>
+<h2>Edit Recipe: {{recipe.title}}</h2>
 
-<form action="/recipes/edit/{{recipe.RecipeId}}" method="POST" class="p-4 border rounded shadow-sm bg-light">
+<div class="card">
+  <div class="card-body">
+    <form action="/recipes/edit/{{recipe._id}}" method="POST">
+      <fieldset class="mb-4">
+        <legend class="h5">Basic Information</legend>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="recipeId" class="form-label">Recipe ID</label>
+            <input type="number" id="recipeId" name="recipeId" class="form-control" value="{{recipe.recipeId}}" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" id="title" name="title" class="form-control" value="{{recipe.title}}" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="originCountry" class="form-label">Origin Country</label>
+            <input type="text" id="originCountry" name="originCountry" class="form-control" value="{{recipe.originCountry}}">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="image" class="form-label">Image URL</label>
+            <input type="text" id="image" name="image" class="form-control" value="{{recipe.image}}">
+          </div>
+        </div>
+      </fieldset>
 
-    <div class="mb-3">
-        <label class="form-label">Recipe ID</label>
-        <input type="number" class="form-control" name="RecipeId" value="{{recipe.RecipeId}}" required>
-    </div>
+      <fieldset class="mb-4">
+        <legend class="h5">Nutrition Facts</legend>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="calories" class="form-label">Calories</label>
+            <input type="number" id="calories" name="calories" class="form-control" value="{{recipe.nutrition.calories}}">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="protein" class="form-label">Protein</label>
+            <input type="number" id="protein" name="protein" class="form-control" value="{{recipe.nutrition.protein}}">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="fat" class="form-label">Fat</label>
+            <input type="number" id="fat" name="fat" class="form-control" value="{{recipe.nutrition.fat}}">
+          </div>
+        </div>
+      </fieldset>
 
-    <div class="mb-3">
-        <label class="form-label">Recipe Name</label>
-        <input type="text" class="form-control" name="Name" value="{{recipe.Name}}" required>
-    </div>
+      <fieldset>
+        <legend class="h5">Recipe Details</legend>
+        <div class="mb-3">
+          <label for="ingredients" class="form-label">Ingredients (Separate by comma)</label>
+          <input type="text" id="ingredients" name="ingredients" class="form-control" value="{{recipe.ingredients}}">
+        </div>
+        <div class="mb-3">
+          <label for="instructions" class="form-label">Instructions</label>
+          <textarea id="instructions" name="instructions" class="form-control" rows="3">{{recipe.instructions}}</textarea>
+        </div>
+        <div class="mb-3 form-check">
+          <input type="checkbox" name="isVegetarian" class="form-check-input" id="isVeg" {{#if recipe.isVegetarian}}checked{{/if}}>
+          <label class="form-check-label" for="isVeg">Is Vegetarian?</label>
+        </div>
+      </fieldset>
 
-    <div class="mb-3">
-        <label class="form-label">Category</label>
-        <input type="text" class="form-control" name="Category" value="{{recipe.Category}}">
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Calories</label>
-        <input type="number" class="form-control" name="Calories" value="{{recipe.Calories}}">
-    </div>
-
-    <div class="mb-3 form-check">
-        <input type="checkbox" class="form-check-input" name="isVegetarian" id="isVegetarian" {{#if recipe.isVegetarian}}checked{{/if}}>
-        <label class="form-check-label" for="isVegetarian">Is Vegetarian?</label>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Ingredients (comma separated)</label>
-        <textarea class="form-control" name="Ingredients" rows="3">{{#each recipe.Ingredients}}{{this.Part}}, {{/each}}</textarea>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Instructions (new line for each step)</label>
-        <textarea class="form-control" name="RecipeInstructions" rows="5">
-{{#each recipe.RecipeInstructions}}{{this}}
-{{/each}}
-        </textarea>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Update Recipe</button>
-    <a href="/recipes/list" class="btn btn-secondary ms-2">Cancel</a>
-
-</form>
+      <hr>
+      <button type="submit" class="btn btn-primary">Update Recipe</button>
+      <a href="/recipes/list" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>

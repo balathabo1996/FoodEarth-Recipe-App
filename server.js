@@ -35,6 +35,7 @@ app.engine(
 app.set("view engine", "hbs");
 app.set("views", path.join(__dirname, "views"));
 
+
 // Environment variables
 const PORT = process.env.PORT || 8000;
 const DB_NAME = process.env.MONGO_DB || "FoodEarthDB";

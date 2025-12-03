@@ -1,49 +1,73 @@
-<h2>Add New Recipe</h2>
+<h2>Create New Recipe</h2>
 
-<form action="/api/recipes/create" method="POST">
+{{#if error}}
+  <div class="alert alert-danger">{{error}}</div>
+{{/if}}
+{{#if success}}
+  <div class="alert alert-success">{{success}}</div>
+{{/if}}
 
-    <div class="mb-3">
-        <label for="RecipeId" class="form-label">Recipe ID</label>
-        <input type="text" class="form-control" id="RecipeId" name="RecipeId" required>
-    </div>
-    <div class="mb-3">
-        <label for="Name" class="form-label">Recipe Name</label>
-        <input type="text" class="form-control" id="Name" name="Name" required>
-    </div>
+<div class="card">
+  <div class="card-body">
+    <form action="/recipes/create" method="POST">
+      <fieldset class="mb-4">
+        <legend class="h5">Basic Information</legend>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="recipeId" class="form-label">Recipe ID (Number)</label>
+            <input type="number" id="recipeId" name="recipeId" class="form-control" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" id="title" name="title" class="form-control" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="originCountry" class="form-label">Origin Country</label>
+            <input type="text" id="originCountry" name="originCountry" class="form-control">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="image" class="form-label">Image URL</label>
+            <input type="text" id="image" name="image" class="form-control" placeholder="http://...">
+          </div>
+        </div>
+      </fieldset>
 
-    <div class="mb-3">
-        <label for="RecipeCategory" class="form-label">Category</label>
-        <input type="text" class="form-control" id="RecipeCategory" name="RecipeCategory">
-    </div>
+      <fieldset class="mb-4">
+        <legend class="h5">Nutrition Facts</legend>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="calories" class="form-label">Calories</label>
+            <input type="number" id="calories" name="calories" class="form-control">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="protein" class="form-label">Protein (g)</label>
+            <input type="number" id="protein" name="protein" class="form-control">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="fat" class="form-label">Fat (g)</label>
+            <input type="number" id="fat" name="fat" class="form-control">
+          </div>
+        </div>
+      </fieldset>
 
+      <fieldset>
+        <legend class="h5">Recipe Details</legend>
+        <div class="mb-3">
+          <label for="ingredients" class="form-label">Ingredients (Separate by comma)</label>
+          <input type="text" id="ingredients" name="ingredients" class="form-control" placeholder="Flour, Eggs, Milk">
+        </div>
+        <div class="mb-3">
+          <label for="instructions" class="form-label">Instructions</label>
+          <textarea id="instructions" name="instructions" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="mb-3 form-check">
+          <input type="checkbox" name="isVegetarian" class="form-check-input" id="isVeg">
+          <label class="form-check-label" for="isVeg">Is Vegetarian?</label>
+        </div>
+      </fieldset>
 
-    <div class="mb-3">
-        <label for="Calories" class="form-label">Calories</label>
-        <input type="number" class="form-control" id="Calories" name="Calories">
-    </div>
-
-    <div class="mb-3">
-        <label for="IsVegetarian" class="form-label">Is Vegetarian?</label>
-        <select class="form-select" id="IsVegetarian" name="IsVegetarian">
-            <option value="false" selected>No</option>
-            <option value="true">Yes</option>
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label for="Ingredients" class="form-label">Ingredients</label>
-        <textarea class="form-control" id="Ingredients" name="Ingredients" required></textarea>
-    </div>
-
-    <div class="mb-3">
-        <label>Recipe Instructions</label>
-        <textarea 
-            class="form-control" 
-            name="RecipeInstructions" 
-            rows="5"
-            placeholder="Enter each instruction on a new line" 
-            required></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Create Recipe</button>
-</form>
+      <hr>
+      <button type="submit" class="btn btn-success">Create Recipe</button>
+    </form>
+  </div>
+</div>

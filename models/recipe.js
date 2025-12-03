@@ -1,54 +1,90 @@
 const mongoose = require("mongoose");
 
-const IngredientSchema = new mongoose.Schema({
-  Quantity: { type: Number, min: 0 },
-  Part: { type: String, trim: true }
+// 1. Define the Nested Schema for Nutrition
+// This matches the "nutrition": { ... } object in your JSON
+const NutritionSchema = new mongoose.Schema({
+  calories: { type: Number, min: 0 },
+  protein: { type: Number, min: 0 },
+  fat: { type: Number, min: 0 },
+  sugar: { type: Number, min: 0 }
 });
 
-const LocationSchema = new mongoose.Schema({
-  City: { type: String, default: "" },
-  State: { type: String, default: "" },
-  Country: { type: String, default: "" }
-});
-
+// 2. Define the Main Recipe Schema
 const RecipeSchema = new mongoose.Schema({
-  RecipeId: String,
-  Name: { type: String, required: true },
-  AuthorId: Number,
-  AuthorName: String,
-  CookTime: String,
-  PrepTime: String,
-  TotalTime: String,
-  DatePublished: { type: Date, default: Date.now },
-  Description: String,
+  // Matches "recipeId": 1001
+  recipeId: { 
+    type: Number, 
+    required: true, 
+    unique: true 
+  },
 
-  Images: [String],
-  RecipeCategory: String,
-  Keywords: [{ type: String, trim: true }],
+  // Matches "title": "Classic Margherita Pizza"
+  title: { 
+    type: String, 
+    required: true, 
+    trim: true 
+  },
 
-  Ingredients: [IngredientSchema],
+  // Matches "ingredients": ["Dough", "Sauce"] 
+  // (Your JSON has an array of Strings, not Objects)
+  ingredients: [{ 
+    type: String, 
+    trim: true 
+  }],
 
-  AggregatedRating: { type: Number, min: 0 },
-  ReviewCount: { type: Number, min: 0 },
+  // Matches "instructions": "Roll dough..."
+  instructions: { 
+    type: String, 
+    trim: true 
+  },
 
-  Calories: { type: Number, min: 0 },
-  FatContent: { type: Number, min: 0 },
-  SaturatedFatContent: { type: Number, min: 0 },
-  CholesterolContent: { type: Number, min: 0 },
-  SodiumContent: { type: Number, min: 0 },
-  CarbohydrateContent: { type: Number, min: 0 },
-  FiberContent: { type: Number, min: 0 },
-  SugarContent: { type: Number, min: 0 },
-  ProteinContent: { type: Number, min: 0 },
+  // Matches "nutrition": { ... }
+  // This satisfies the "ONE nested object" requirement
+  nutrition: NutritionSchema,
 
-  RecipeServings: { type: Number, min: 0 },
-  RecipeYield: String,
-  RecipeInstructions: [{ type: String, trim: true }],
+  // Matches "isVegetarian": true
+  // This satisfies the "ONE boolean field" requirement
+  isVegetarian: { 
+    type: Boolean, 
+    default: false 
+  },
 
-  IsVegetarian: { type: Boolean, default: false },
+  // Matches "image": "https://..."
+  // This satisfies the "ONE image URL field" requirement
+  image: { 
+    type: String, 
+    default: "" 
+  },
 
-  Location: LocationSchema
-}, { timestamps: true });
+  // Matches "originCountry": "Italy"
+  // This satisfies the "ONE location field" requirement
+  originCountry: { 
+    type: String, 
+    default: "Unknown" 
+  },
 
+  // Matches "prepTimeMinutes": 15
+  prepTimeMinutes: { 
+    type: Number, 
+    min: 0 
+  },
+
+  // Matches "rating": 4.8
+  rating: { 
+    type: Number, 
+    min: 0, 
+    max: 5 
+  },
+
+  // Matches "tags": ["Dinner", "Italian"]
+  tags: [{ 
+    type: String, 
+    trim: true 
+  }]
+
+}, { 
+  timestamps: true, // Adds createdAt and updatedAt automatically
+  collection: "Recipes" // Forces Mongoose to look in the "Recipes" collection
+});
 
 module.exports = mongoose.model("Recipe", RecipeSchema, "Recipes");
