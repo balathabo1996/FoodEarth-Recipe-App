@@ -9,17 +9,25 @@
 
 <div class="row align-items-md-stretch">
   <div class="col-md-6">
-    <div class="h-100 p-5 text-white rounded-3 promo-box">
-      <h2>Search Recipes</h2>
-      <p>Have specific ingredients in your fridge? Use our advanced search to find the perfect meal based on what you have.</p>
-      <a href="/recipes/search" class="btn btn-outline-light" type="button">Search Now</a>
-    </div>
+    {{#if featuredRecipe}}
+      <div class="h-100 p-5 rounded-3 card text-white" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{featuredRecipe.image}}'); background-size: cover; background-position: center;">
+        <h2>Featured Recipe</h2>
+        <p class="fs-4">{{featuredRecipe.title}}</p>
+        <a href="#" class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{featuredRecipe._id}}">View Recipe</a>
+      </div>
+    {{else}}
+      <div class="h-100 p-5 text-white rounded-3 promo-box">
+        <h2>Search Recipes</h2>
+        <p>Have specific ingredients in your fridge? Use our advanced search to find the perfect meal based on what you have.</p>
+        <a href="/recipes/search" class="btn btn-outline-light" type="button">Search Now</a>
+      </div>
+    {{/if}}
   </div>
   <div class="col-md-6">
     <div class="h-100 p-5 rounded-3 card">
       <h2>Global Flavors</h2>
-      <p>From Italian Pastas to Spicy Indian Curries, explore over 200+ authenticated recipes enriched with nutritional data.</p>
-      <a href="/recipes/list" class="btn btn-outline-secondary" type="button">View Collection</a>
+      <p>Embark on a culinary journey. Discover authentic dishes from around the world, from Italian pastas to spicy Indian curries.</p>
+      <a href="/recipes/origins" class="btn btn-outline-secondary" type="button">View Collection</a>
     </div>
   </div>
 </div>

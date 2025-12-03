@@ -2,8 +2,14 @@ const express = require("express");
 const router = express.Router();
 const recipeController = require("../controllers/recipeController");
 
+router.get("/", recipeController.renderHomePage);
+
 // LIST
 router.get("/list", recipeController.allRecipes);
+
+// NEW BROWSE ROUTES
+router.get("/origins", recipeController.listOrigins);
+router.get("/origin/:country", recipeController.showByOrigin);
 
 // SEARCH
 router.get("/search", recipeController.renderSearchPage);

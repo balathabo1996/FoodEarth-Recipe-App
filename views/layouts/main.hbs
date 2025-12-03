@@ -13,8 +13,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="/css/styles.css">
-
     <style>
       :root {
         --primary-color: #4CAF50; /* A fresh, food-friendly green */
@@ -25,10 +23,8 @@
 
       body {
         font-family: 'Poppins', sans-serif;
-        /* background-color: var(--light-bg); */
-        color: var(--dark-text);
-        background-image: linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.5)), url('https://images.pexels.com/photos/326281/pexels-photo-326281.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
-        background-size: cover;
+        color: #f1f1f1; /* Light text for dark background */
+        background-size: cover; /* These properties will be shared */
         background-attachment: fixed;
         background-position: center;
         
@@ -36,6 +32,20 @@
         display: flex;
         flex-direction: column;
         min-height: 100vh;
+      }
+      
+      /* Page-specific backgrounds */
+      body { /* Default/Home background */
+        background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.pexels.com/photos/376464/pexels-photo-376464.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+      }
+      .page-list { /* For All Recipes and By Origin lists */
+        background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.pexels.com/photos/1279330/pexels-photo-1279330.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+      }
+      .page-vegetarian {
+        background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.pexels.com/photos/1300975/pexels-photo-1300975.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+      }
+      .page-search, .page-origins, .page-forms { /* For Search, Origins, Create, and Edit */
+        background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.pexels.com/photos/3184433/pexels-photo-3184433.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
       }
 
       h2 {
@@ -65,7 +75,7 @@
 
       .navbar-custom {
         /* A subtle gradient for a more modern feel */
-        background: linear-gradient(to right, var(--primary-color), #388E3C);
+        background: linear-gradient(to right, #2E7D32, #1B5E20); /* Darker green gradient */
         border-bottom: 3px solid var(--secondary-color);
       }
 
@@ -76,6 +86,7 @@
       .navbar-brand-text {
         font-weight: 600; /* Makes the text semi-bold */
         font-size: 1.25rem; /* Increases font size for better visibility */
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.4); /* Adds a subtle shadow */
       }
 
       .nav-link {
@@ -91,10 +102,11 @@
       }
 
       .card {
-        background-color: rgba(255, 255, 255, 0.9);
+        background-color: rgba(30, 30, 30, 0.85); /* Dark semi-transparent card */
+        color: #f1f1f1; /* Light text inside cards */
         backdrop-filter: blur(5px);
         transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-        border: 1px solid rgba(0,0,0,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
       }
       .card:hover {
         transform: translateY(-5px);
@@ -103,6 +115,16 @@
       .card-img-top {
         height: 200px;
         object-fit: cover;
+      }
+      .card .card-title a {
+        color: #ffffff !important; /* Ensure card titles are bright white */
+      }
+      .card .text-muted {
+        color: #adb5bd !important; /* A lighter 'muted' color for dark backgrounds */
+      }
+      .list-group-item {
+        background-color: transparent !important;
+        color: #f1f1f1 !important;
       }
 
       /* --- Button Overrides --- */
@@ -137,11 +159,19 @@
       .btn-twitter { background-color: #1DA1F2; color: white; }
       .btn-pinterest { background-color: #E60023; color: white; }
 
+      /* Filter Buttons */
+      .filter-btn.active {
+        background-color: var(--secondary-color);
+        color: white;
+        border-color: var(--secondary-color);
+        font-weight: 600;
+      }
+
     </style>
 </head>
-<body>
+<body class="{{pageClass}}">
 
-    {{> navbar}}
+    {{> navbar active=active}}
 
     <main class="container mt-4">
         {{{body}}}
@@ -179,39 +209,63 @@
 
     <script>
       const recipeDetailModal = document.getElementById('recipeDetailModal');
-      recipeDetailModal.addEventListener('show.bs.modal', async (event) => {
-        const button = event.relatedTarget;
-        const recipeId = button.getAttribute('data-id');
-        const modalBody = document.getElementById('modalRecipeBody');
-        const modalTitle = document.getElementById('modalRecipeTitle');
-
-        // Reset modal content and show spinner
-        modalTitle.textContent = 'Loading...';
-        modalBody.innerHTML = `<div class="text-center"><div class="spinner-border text-success" role="status"><span class="visually-hidden">Loading...</span></div></div>`;
-
-        try {
-          // Fetch recipe data from our API endpoint
-          const response = await fetch(`/recipes/view/${recipeId}`, {
-            headers: {
-              'X-Requested-With': 'XMLHttpRequest'
-            }
+      if (recipeDetailModal) {
+          recipeDetailModal.addEventListener('show.bs.modal', async (event) => {
+              const button = event.relatedTarget;
+              const recipeId = button.getAttribute('data-id');
+              const modalBody = document.getElementById('modalRecipeBody');
+              const modalTitle = document.getElementById('modalRecipeTitle');
+      
+              // Reset modal content and show spinner
+              modalTitle.textContent = 'Loading...';
+              modalBody.innerHTML = `<div class="text-center"><div class="spinner-border text-success" role="status"><span class="visually-hidden">Loading...</span></div></div>`;
+      
+              try {
+                  // Fetch recipe data from our API endpoint
+                  const response = await fetch(`/recipes/view/${recipeId}`, {
+                      headers: {
+                          'X-Requested-With': 'XMLHttpRequest'
+                      }
+                  });
+                  if (!response.ok) throw new Error('Recipe not found');
+      
+                  const recipeHtml = await response.text();
+      
+                  // The response is the rendered HTML of the view page, so we can inject it.
+                  // We need to parse it to extract the title and body content.
+                  const parser = new DOMParser();
+                  const doc = parser.parseFromString(recipeHtml, 'text/html');
+      
+                  modalTitle.textContent = doc.querySelector('h2').textContent;
+                  modalBody.innerHTML = doc.querySelector('.card').outerHTML;
+      
+              } catch (error) {
+                  modalTitle.textContent = 'Error';
+                  modalBody.innerHTML = `<p class="text-danger">${error.message}</p>`;
+              }
           });
-          if (!response.ok) throw new Error('Recipe not found');
-          
-          const recipeHtml = await response.text();
-          
-          // The response is the rendered HTML of the view page, so we can inject it.
-          // We need to parse it to extract the title and body content.
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(recipeHtml, 'text/html');
-          
-          modalTitle.textContent = doc.querySelector('h2').textContent;
-          modalBody.innerHTML = doc.querySelector('.card').outerHTML;
-
-        } catch (error) {
-          modalTitle.textContent = 'Error';
-          modalBody.innerHTML = `<p class="text-danger">${error.message}</p>`;
-        }
+      }
+      
+      // Recipe Filter Logic
+      document.addEventListener('DOMContentLoaded', () => {
+          const filterButtons = document.querySelectorAll('.filter-btn');
+          const recipeCards = document.querySelectorAll('.recipe-card');
+      
+          filterButtons.forEach(button => {
+              button.addEventListener('click', () => {
+                  filterButtons.forEach(btn => btn.classList.remove('active'));
+                  button.classList.add('active');
+      
+                  const filter = button.getAttribute('data-filter');
+      
+                  recipeCards.forEach(card => {
+                      const shouldShow = filter === 'all' ||
+                          (filter === 'veg' && card.classList.contains('is-veg')) ||
+                          (filter === 'non-veg' && card.classList.contains('is-non-veg'));
+                      card.style.display = shouldShow ? 'block' : 'none';
+                  });
+              });
+          });
       });
     </script>
 </body>

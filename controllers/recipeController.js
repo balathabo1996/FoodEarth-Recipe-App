@@ -1,5 +1,26 @@
 const Recipe = require("../models/recipe");
 
+// NEW: Render the homepage with a featured recipe
+exports.renderHomePage = async (req, res, next) => {
+  try {
+    // Get the total count of recipes
+    const count = await Recipe.countDocuments();
+    // Get a random index
+    const randomIndex = Math.floor(Math.random() * count);
+    // Fetch one random recipe
+    const featuredRecipe = await Recipe.findOne().skip(randomIndex).lean();
+
+    res.render("home", {
+      title: "Welcome",
+      featuredRecipe,
+      active: { home: true },
+    });
+  } catch (err) {
+    // If there's an error (e.g., no recipes in DB), render the page without a featured recipe.
+    res.render("home", { title: "Welcome", active: { home: true } });
+  }
+};
+
 // 1. List All Recipes
 exports.allRecipes = async (req, res, next) => {
   try {
@@ -10,6 +31,7 @@ exports.allRecipes = async (req, res, next) => {
       title: "All Recipes",
       recipes,
       active: { list: true },
+      pageClass: "page-list"
     });
   } catch (err) {
     next(err);
@@ -21,8 +43,34 @@ exports.renderSearchPage = (req, res) => {
   res.render("recipes/search", {
     title: "Search Recipe",
     result: null,
-    active: { search: true }
+    active: { search: true },
+    pageClass: "page-search"
   });
+};
+
+// NEW: List all unique origin countries
+exports.listOrigins = async (req, res, next) => {
+  try {
+    const origins = await Recipe.distinct("originCountry").sort();
+    res.render("recipes/origins", {
+      title: "Browse by Origin",
+      origins,
+      active: { origins: true },
+      pageClass: "page-origins"
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// NEW: Show all recipes for a specific origin country
+exports.showByOrigin = async (req, res, next) => {
+  const country = req.params.country;
+  const recipes = await Recipe.find({ originCountry: country }).lean();
+  res.render("recipes/list", { 
+    title: `Recipes from ${country}`, 
+    recipes, 
+    pageClass: "page-list" });
 };
 
 // 3. Search by Title
@@ -39,7 +87,8 @@ exports.searchByName = async (req, res) => {
       result: results,
       searched: true,
       searchQuery: query,
-      active: { search: true }
+      active: { search: true },
+      pageClass: "page-search"
     });
 
   } catch (err) {
@@ -55,7 +104,8 @@ exports.searchByName = async (req, res) => {
 exports.renderCreatePage = (req, res) => {
   res.render("recipes/create", {
     title: "Create Recipe",
-    active: { add: true }
+    active: { add: true },
+    pageClass: "page-forms"
   });
 };
 
@@ -70,7 +120,8 @@ exports.createRecipe = async (req, res, next) => {
         title: "Create Recipe",
         error: "Recipe ID already exists!",
         active: { add: true },
-        formData: req.body
+        formData: req.body,
+        pageClass: "page-forms"
       });
     }
 
@@ -105,7 +156,8 @@ exports.createRecipe = async (req, res, next) => {
       title: "Create Recipe",
       success: "Recipe created successfully!",
       active: { add: true },
-      formData: {}
+      formData: {},
+      pageClass: "page-forms"
     });
 
   } catch (err) {
@@ -115,7 +167,8 @@ exports.createRecipe = async (req, res, next) => {
         title: "Create Recipe",
         error: "Error creating recipe: " + err.message,
         active: { add: true },
-        formData: req.body
+        formData: req.body,
+        pageClass: "page-forms"
     });
   }
 };
@@ -158,7 +211,8 @@ exports.renderEditPage = async (req, res, next) => {
     res.render("recipes/edit", {
       title: "Edit Recipe",
       recipe,
-      active: { edit: true }
+      active: { edit: true },
+      pageClass: "page-forms"
     });
   } catch (err) {
     next(err);
