@@ -11,7 +11,9 @@ const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1h" });
 };
 
-// This function creates a new user account
+/**
+ * This function creates a new user account.
+ */
 exports.registerUser = async (req, res) => {
   // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
@@ -23,7 +25,7 @@ exports.registerUser = async (req, res) => {
     return res.status(400).render("register", {
       title: "Register",
       active: { register: true },
-      error_msg: errors.array()[0].msg, 
+      error_msg: errors.array()[0].msg,
       username,
       email,
     });
@@ -41,7 +43,9 @@ exports.registerUser = async (req, res) => {
   }
 };
 
-// This function logs in a user
+/**
+ * This function logs in a user.
+ */
 exports.loginUser = async (req, res) => {
   // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
@@ -54,7 +58,7 @@ exports.loginUser = async (req, res) => {
       title: "Login",
       active: { login: true },
       error_msg: errors.array()[0].msg,
-      email, 
+      email,
     });
   }
 
@@ -69,9 +73,9 @@ exports.loginUser = async (req, res) => {
       // Save the token in a cookie
       res.cookie("token", token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production", 
+        secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
-        maxAge: 3600 * 1000, 
+        maxAge: 3600 * 1000,
       });
 
       // Go to the homepage with a success message
@@ -82,7 +86,7 @@ exports.loginUser = async (req, res) => {
         title: "Login",
         active: { login: true },
         error_msg: "Invalid email or password",
-        email: email, 
+        email: email,
       });
     }
   } catch (err) {
@@ -91,7 +95,9 @@ exports.loginUser = async (req, res) => {
   }
 };
 
-// This function logs out a user
+/**
+ * This function logs out a user.
+ */
 exports.logoutUser = (req, res) => {
   // Clear the token cookie
   res.cookie("token", "", { httpOnly: true, expires: new Date(0) });

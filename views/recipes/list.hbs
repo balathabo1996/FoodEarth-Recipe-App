@@ -51,3 +51,45 @@
     <p>No recipes found.</p>
   {{/each}}
 </div>
+
+<!-- Pagination Controls -->
+{{#if pagination.pageCount}}
+<nav aria-label="Recipe navigation">
+  <ul class="pagination justify-content-center">
+    <!-- First Page Link -->
+    <li class="page-item {{#unless pagination.hasPrevPage}}disabled{{/unless}}">
+      <a class="page-link" href="?page=1" aria-label="First">
+        <span aria-hidden="true">&laquo;</span>
+      </a>
+    </li>
+
+    <!-- Previous Page Link -->
+    <li class="page-item {{#unless pagination.hasPrevPage}}disabled{{/unless}}">
+      <a class="page-link" href="?page={{pagination.prevPage}}" aria-label="Previous">
+        <span aria-hidden="true">&lsaquo;</span>
+      </a>
+    </li>
+
+    <!-- Current Page Indicator -->
+    <li class="page-item active">
+      <span class="page-link">
+        {{pagination.currentPage}}
+      </span>
+    </li>
+
+    <!-- Next Page Link -->
+    <li class="page-item {{#unless pagination.hasNextPage}}disabled{{/unless}}">
+      <a class="page-link" href="?page={{pagination.nextPage}}" aria-label="Next">
+        <span aria-hidden="true">&rsaquo;</span>
+      </a>
+    </li>
+
+    <!-- Last Page Link -->
+    <li class="page-item {{#unless pagination.hasNextPage}}disabled{{/unless}}">
+      <a class="page-link" href="?page={{pagination.pageCount}}" aria-label="Last">
+        <span aria-hidden="true">&raquo;</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+{{/if}}

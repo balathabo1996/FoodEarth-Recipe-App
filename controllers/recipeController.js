@@ -1,7 +1,9 @@
 // Import the Recipe model to interact with the database
 const Recipe = require("../models/recipe");
 
-// This function renders the homepage and displays a random recipe.
+/**
+ * This function renders the homepage and displays a random recipe.
+ */
 exports.renderHomePage = async (req, res, next) => {
   try {
     // Count how many recipes are in the database
@@ -23,26 +25,53 @@ exports.renderHomePage = async (req, res, next) => {
   }
 };
 
-// This function shows a list of all recipes.
+/**
+ * This function shows a list of all recipes with pagination.
+ */
 exports.allRecipes = async (req, res, next) => {
-  try {
-    // Get all recipes from the database, but only the first 50
-    const recipes = await Recipe.find().limit(50).lean();
+  const perPage = 9;
+  const page = parseInt(req.query.page) || 1;
 
-    // Show the list of recipes
+  try {
+    const recipes = await Recipe.find({})
+      .skip(perPage * page - perPage)
+      .limit(perPage)
+      .lean();
+
+    const count = await Recipe.countDocuments();
+    const pageCount = Math.ceil(count / perPage);
+    const pages = Array.from({ length: pageCount }, (_, i) => {
+      const pageNumber = i + 1;
+      return {
+        number: pageNumber,
+        isCurrent: pageNumber === page,
+      };
+    });
+
     res.render("recipes/list", {
       title: "All Recipes",
       recipes,
+      pagination: {
+        pageCount,
+        currentPage: page,
+        hasPrevPage: page > 1,
+        prevPage: page - 1,
+        hasNextPage: page < pageCount,
+        nextPage: page + 1,
+        pages,
+      },
       active: { list: true },
       pageClass: "page-list",
     });
   } catch (err) {
-    // If something goes wrong, show an error
     next(err);
   }
 };
 
-// This function shows the search page.
+
+/**
+ * This function shows the search page.
+ */
 exports.renderSearchPage = (req, res) => {
   // Show the search page
   res.render("recipes/search", {
@@ -53,7 +82,9 @@ exports.renderSearchPage = (req, res) => {
   });
 };
 
-// This function shows a list of all the different countries where recipes come from.
+/**
+ * This function shows a list of all the different countries where recipes come from.
+ */
 exports.listOrigins = async (req, res, next) => {
   try {
     // Get all the unique countries from the recipes and sort them alphabetically
@@ -71,7 +102,9 @@ exports.listOrigins = async (req, res, next) => {
   }
 };
 
-// This function shows all the recipes from a specific country.
+/**
+ * This function shows all the recipes from a specific country.
+ */
 exports.showByOrigin = async (req, res, next) => {
   // Get the country name from the URL
   const country = req.params.country;
@@ -85,7 +118,9 @@ exports.showByOrigin = async (req, res, next) => {
   });
 };
 
-// This function searches for recipes by their name.
+/**
+ * This function searches for recipes by their name.
+ */
 exports.searchByName = async (req, res) => {
   // Get the name to search for from the form
   const query = req.body.name;
@@ -114,7 +149,9 @@ exports.searchByName = async (req, res) => {
   }
 };
 
-// This function shows the page where you can create a new recipe.
+/**
+ * This function shows the page where you can create a new recipe.
+ */
 exports.renderCreatePage = (req, res) => {
   // Show the create page
   res.render("recipes/create", {
@@ -124,7 +161,9 @@ exports.renderCreatePage = (req, res) => {
   });
 };
 
-// This function creates a new recipe and saves it to the database.
+/**
+ * This function creates a new recipe and saves it to the database.
+ */
 exports.createRecipe = async (req, res, next) => {
   try {
     // Check if a recipe with the same ID already exists
@@ -143,9 +182,9 @@ exports.createRecipe = async (req, res, next) => {
 
     // Create a new recipe with the information from the form
     const newRecipe = new Recipe({
-      user: req.user._id, 
+      user: req.user._id,
       recipeId: req.body.recipeId,
-      title: req.body.title, 
+      title: req.body.title,
 
       ingredients: req.body.ingredients
         ? req.body.ingredients.split(",").map((i) => i.trim())
@@ -188,7 +227,9 @@ exports.createRecipe = async (req, res, next) => {
   }
 };
 
-// This function shows the details of a single recipe.
+/**
+ * This function shows the details of a single recipe.
+ */
 exports.viewRecipe = async (req, res, next) => {
   try {
     // Get the recipe from the database using its ID
@@ -200,9 +241,8 @@ exports.viewRecipe = async (req, res, next) => {
     }
 
     // Create a URL that can be used to share the recipe
-    const shareUrl = `${req.protocol}://${req.get("host")}/recipes/view/${
-      req.params.id
-    }`;
+    const shareUrl = `${req.protocol}://${req.get("host")}/recipes/view/${req.params.id
+      }`;
 
     // Check if the request is an AJAX request
     const isAjax = req.headers["x-requested-with"] === "XMLHttpRequest";
@@ -212,7 +252,7 @@ exports.viewRecipe = async (req, res, next) => {
       title: recipe.title,
       recipe,
       shareUrl,
-      layout: !isAjax, 
+      layout: !isAjax,
     });
   } catch (err) {
     // If something goes wrong, show an error
@@ -220,7 +260,9 @@ exports.viewRecipe = async (req, res, next) => {
   }
 };
 
-// This function shows the page where you can edit a recipe.
+/**
+ * This function shows the page where you can edit a recipe.
+ */
 exports.renderEditPage = async (req, res, next) => {
   try {
     // Get the recipe from the database using its ID
@@ -249,11 +291,13 @@ exports.renderEditPage = async (req, res, next) => {
   }
 };
 
-// This function updates a recipe in the database.
+/**
+ * This function updates a recipe in the database.
+ */
 exports.updateRecipe = async (req, res, next) => {
   try {
     // Get the ID of the recipe to update
-    const id = req.params.id; 
+    const id = req.params.id;
 
     // Get the recipe from the database
     const recipe = await Recipe.findById(id);
@@ -269,7 +313,7 @@ exports.updateRecipe = async (req, res, next) => {
     // Check if the new recipe ID is already being used by another recipe
     const existingRecipe = await Recipe.findOne({
       recipeId: req.body.recipeId,
-      _id: { $ne: id }, 
+      _id: { $ne: id },
     }).lean();
 
     // Prepare the updated information for the recipe
@@ -315,7 +359,9 @@ exports.updateRecipe = async (req, res, next) => {
   }
 };
 
-// This function deletes a recipe from the database.
+/**
+ * This function deletes a recipe from the database.
+ */
 exports.deleteRecipe = async (req, res, next) => {
   try {
     // Get the recipe from the database
