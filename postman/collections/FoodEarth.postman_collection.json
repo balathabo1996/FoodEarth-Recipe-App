@@ -45,6 +45,16 @@
           ]
         }
       }
+    },
+    {
+      "name": "New Request",
+      "id": "e269bb4f-819b-44cd-a3f4-5ccd5e674c9f",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": ""
+        }
+      }
     }
   ]
 }
