@@ -9,25 +9,56 @@
         </div>
         <div class="card-body">
           <!-- This is the form for creating a new user. -->
-          <form action="/admin/users/create" method="POST">
+          <form action="/admin/users/create" method="POST" autocomplete="off">
             <div class="mb-3">
               <label for="username" class="form-label">Username</label>
-              <input type="text" class="form-control" id="username" name="username" value="{{formData.username}}" required>
+              <input
+                type="text"
+                class="form-control"
+                id="username"
+                name="username"
+                value="{{formData.username}}"
+                autocomplete="off"
+                required
+              />
             </div>
             <div class="mb-3">
               <label for="email" class="form-label">Email Address</label>
-              <input type="email" class="form-control" id="email" name="email" value="{{formData.email}}" required>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                value="{{formData.email}}"
+                autocomplete="off"
+                required
+              />
             </div>
             <div class="mb-3">
               <label for="password" class="form-label">Password</label>
-              <input type="password" class="form-control" id="password" name="password" required>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                autocomplete="new-password"
+                required
+              />
             </div>
             <div class="mb-3">
               <label for="role" class="form-label">Role</label>
               <!-- This is a dropdown menu for selecting the user's role. -->
               <select class="form-select" id="role" name="role">
-                <option value="user" {{#if (eq formData.role 'user')}}selected{{/if}}>User</option>
-                <option value="admin" {{#if (eq formData.role 'admin')}}selected{{/if}}>Admin</option>
+                {{#if (eq formData.role "user")}}
+                  <option value="user" selected>User</option>
+                {{else}}
+                  <option value="user">User</option>
+                {{/if}}
+                {{#if (eq formData.role "admin")}}
+                  <option value="admin" selected>Admin</option>
+                {{else}}
+                  <option value="admin">Admin</option>
+                {{/if}}
               </select>
             </div>
             <button type="submit" class="btn btn-primary">Create User</button>

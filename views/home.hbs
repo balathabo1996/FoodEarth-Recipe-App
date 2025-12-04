@@ -2,10 +2,13 @@
 <div class="p-5 mb-4 rounded-3 hero-section">
   <div class="container-fluid py-5 text-white">
     <h1 class="display-5 fw-bold">Welcome to FoodEarth</h1>
-    <p class="col-md-8 fs-4">Your ultimate destination for discovering and sharing amazing recipes from around the world. Start by exploring all recipes or add your own!</p>
+    <p class="col-md-8 fs-4">Your ultimate destination for discovering and
+      sharing amazing recipes from around the world. Start by exploring all
+      recipes or add your own!</p>
     <!-- These are the main call-to-action buttons. -->
     <a href="/recipes/list" class="btn btn-primary btn-lg">Explore Recipes</a>
-    <a href="/recipes/create" class="btn btn-outline-light btn-lg ms-2">Share a Recipe</a>
+    <a href="/recipes/create" class="btn btn-outline-light btn-lg ms-2">Share a
+      Recipe</a>
   </div>
 </div>
 
@@ -13,26 +16,48 @@
   <div class="col-md-6">
     {{#if featuredRecipe}}
       <!-- This section displays a featured recipe if one is available. -->
-      <div class="h-100 p-5 rounded-3 card text-white" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{featuredRecipe.image}}'); background-size: cover; background-position: center;">
+      <div
+        class="h-100 p-5 rounded-3 card text-white"
+        style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{featuredRecipe.image}}'); background-size: cover; background-position: center;"
+      >
         <h2>Featured Recipe</h2>
         <p class="fs-4">{{featuredRecipe.title}}</p>
-        <a href="#" class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{featuredRecipe._id}}">View Recipe</a>
+        <a
+          href="#"
+          class="btn btn-outline-light"
+          data-bs-toggle="modal"
+          data-bs-target="#recipeDetailModal"
+          data-id="{{featuredRecipe._id}}"
+        >View Recipe</a>
       </div>
     {{else}}
       <!-- This section is displayed if there is no featured recipe. -->
       <div class="h-100 p-5 text-white rounded-3 promo-box">
         <h2>Search Recipes</h2>
-        <p>Have specific ingredients in your fridge? Use our advanced search to find the perfect meal based on what you have.</p>
-        <a href="/recipes/search" class="btn btn-outline-light" type="button">Search Now</a>
+        <p>Have specific ingredients in your fridge? Use our advanced search to
+          find the perfect meal based on what you have.</p>
+        <a
+          href="/recipes/search"
+          class="btn btn-outline-light"
+          type="button"
+        >Search Now</a>
       </div>
     {{/if}}
   </div>
   <div class="col-md-6">
     <!-- This section promotes the recipe origins page. -->
-    <div class="h-100 p-5 rounded-3 card text-white" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://img.freepik.com/free-photo/world-food-day-celebration-with-world-ball-globe-surrounded-by-food_23-2151794107.jpg?semt=ais_hybrid&w=740&q=80'); background-size: cover; background-position: center;">
+    <div
+      class="h-100 p-5 rounded-3 card text-white"
+      style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://img.freepik.com/free-photo/world-food-day-celebration-with-world-ball-globe-surrounded-by-food_23-2151794107.jpg?semt=ais_hybrid&w=740&q=80'); background-size: cover; background-position: center;"
+    >
       <h2>Global Flavors</h2>
-      <p>Embark on a culinary journey. Discover authentic dishes from around the world, from Italian pastas to spicy Indian curries.</p>
-      <a href="/recipes/origins" class="btn btn-outline-light" type="button">View Collection</a>
+      <p>Embark on a culinary journey. Discover authentic dishes from around the
+        world, from Italian pastas to spicy Indian curries.</p>
+      <a
+        href="/recipes/origins"
+        class="btn btn-outline-light"
+        type="button"
+      >View Collection</a>
     </div>
   </div>
 </div>

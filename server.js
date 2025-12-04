@@ -10,10 +10,10 @@ const { engine } = require("express-handlebars");
 
 // Import all the routes
 const recipeRoutes = require("./routes/recipeRoutes");
-const authRoutes = require("./routes/authRoutes"); 
+const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
-const adminRoutes = require("./routes/adminRoutes"); 
-const { protect, admin } = require("./middleware/authMiddleware"); 
+const adminRoutes = require("./routes/adminRoutes");
+const { protect, admin } = require("./middleware/authMiddleware");
 
 // Create a new express app
 const app = express();
@@ -142,6 +142,8 @@ app.use((req, res, next) => {
     res.locals.error_msg = "User not found.";
   } else if (error === "cannot_edit_admin") {
     res.locals.error_msg = "Administrators cannot edit other admin accounts.";
+  } else if (error === "cannot_delete_admin") {
+    res.locals.error_msg = "You cannot delete another admin account.";
   }
 
   // Continue to the next middleware
@@ -162,7 +164,7 @@ app.get("/register", (req, res) => {
   res.render("register", {
     title: "Register",
     active: { register: true },
-    pageClass: "auth-page", 
+    pageClass: "auth-page",
   });
 });
 

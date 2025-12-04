@@ -95,9 +95,9 @@ const RecipeSchema = new mongoose.Schema(
   },
   {
     // Automatically add timestamps for when the recipe was created and updated
-    timestamps: true, 
+    timestamps: true,
     // The name of the collection in the database
-    collection: "Recipes", 
+    collection: "Recipes",
   }
 );
 

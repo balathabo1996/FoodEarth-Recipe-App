@@ -3,13 +3,16 @@
 
 <!-- List of origin countries -->
 <div class="card">
-    <div class="list-group list-group-flush">
-        <!-- Loop through each origin in the 'origins' array -->
-        {{#each origins}}
-            <!-- Each origin is a link to a page showing recipes from that country -->
-            <a href="/recipes/origin/{{this}}" class="list-group-item list-group-item-action">
-                {{this}}
-            </a>
-        {{/each}}
-    </div>
+  <div class="list-group list-group-flush">
+    <!-- Loop through each origin in the 'origins' array -->
+    {{#each origins}}
+      <!-- Each origin is a link to a page showing recipes from that country -->
+      <a
+        href="/recipes/origin/{{this}}"
+        class="list-group-item list-group-item-action"
+      >
+        {{this}}
+      </a>
+    {{/each}}
+  </div>
 </div>

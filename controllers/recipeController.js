@@ -201,6 +201,8 @@ exports.createRecipe = async (req, res, next) => {
       isVegetarian: req.body.isVegetarian === "on",
       image: req.body.image,
       originCountry: req.body.originCountry,
+      prepTimeMinutes: req.body.prepTimeMinutes,
+      rating: req.body.rating,
     });
 
     // Save the new recipe to the database
@@ -324,6 +326,8 @@ exports.updateRecipe = async (req, res, next) => {
       isVegetarian: req.body.isVegetarian === "on",
       image: req.body.image,
       originCountry: req.body.originCountry,
+      prepTimeMinutes: req.body.prepTimeMinutes,
+      rating: req.body.rating,
 
       ingredients: req.body.ingredients
         ? req.body.ingredients.split(",").map((i) => i.trim())

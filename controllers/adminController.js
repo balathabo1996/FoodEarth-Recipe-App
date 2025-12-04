@@ -9,6 +9,7 @@ exports.listUsers = async (req, res) => {
   try {
     // Get all users from the database
     const users = await User.find({}).lean();
+
     // Show the page with the list of users
     res.render("admin/users", {
       title: "Manage Users",
@@ -32,6 +33,7 @@ exports.renderCreateUserPage = (req, res) => {
     title: "Create User",
     layout: "main",
     active: { admin: true },
+    formData: {},
   });
 };
 
@@ -122,12 +124,26 @@ exports.updateUser = async (req, res) => {
  */
 exports.deleteUser = async (req, res) => {
   try {
+    // Get the user to be deleted
+    const userToDelete = await User.findById(req.params.id);
+
+    // If the user doesn't exist, return an error
+    if (!userToDelete) {
+      return res.redirect("/admin/users?error=user_not_found");
+    }
+
     // Admins are not allowed to delete their own account
     if (req.params.id === req.user._id.toString()) {
       return res.redirect("/admin/users?error=cannot_delete_self");
     }
+
+    // Admins are not allowed to delete other admins
+    if (userToDelete.role === "admin") {
+      return res.redirect("/admin/users?error=cannot_delete_admin");
+    }
+
     // Delete the user from the database
-    await User.findByIdAndDelete(req.params.id);
+    await userToDelete.deleteOne();
     // Go back to the list of users with a success message
     res.redirect("/admin/users?message=user_deleted");
   } catch (err) {

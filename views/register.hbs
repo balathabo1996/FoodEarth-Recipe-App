@@ -19,16 +19,36 @@
           <form action="/api/users/register" method="POST">
             <div class="mb-3">
               <label for="username" class="form-label">Username</label>
-              <input type="text" class="form-control" id="username" name="username" value="{{username}}" required>
+              <input
+                type="text"
+                class="form-control"
+                id="username"
+                name="username"
+                value="{{username}}"
+                required
+              />
             </div>
             <div class="mb-3">
               <label for="email" class="form-label">Email address</label>
-              <input type="email" class="form-control" id="email" name="email" value="{{email}}" required>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                value="{{email}}"
+                required
+              />
             </div>
             <div class="mb-3">
               <label for="password" class="form-label">Password</label>
               <div class="password-wrapper">
-                <input type="password" class="form-control" id="password" name="password" required>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="password"
+                  name="password"
+                  required
+                />
                 <!-- This is the icon to show/hide the password. -->
                 <i class="bi bi-eye-slash toggle-password"></i>
               </div>
@@ -36,7 +56,13 @@
             <div class="mb-3">
               <label for="confirmPassword" class="form-label">Confirm Password</label>
               <div class="password-wrapper">
-                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  required
+                />
                 <!-- This is the icon to show/hide the password. -->
                 <i class="bi bi-eye-slash toggle-password"></i>
               </div>

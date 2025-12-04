@@ -11,19 +11,45 @@
         <div class="row">
           <div class="col-md-6 mb-3">
             <label for="recipeId" class="form-label">Recipe ID</label>
-            <input type="number" id="recipeId" name="recipeId" class="form-control" value="{{recipe.recipeId}}" required>
+            <input
+              type="number"
+              id="recipeId"
+              name="recipeId"
+              class="form-control"
+              value="{{recipe.recipeId}}"
+              required
+            />
           </div>
           <div class="col-md-6 mb-3">
             <label for="title" class="form-label">Title</label>
-            <input type="text" id="title" name="title" class="form-control" value="{{recipe.title}}" required>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              class="form-control"
+              value="{{recipe.title}}"
+              required
+            />
           </div>
           <div class="col-md-6 mb-3">
             <label for="originCountry" class="form-label">Origin Country</label>
-            <input type="text" id="originCountry" name="originCountry" class="form-control" value="{{recipe.originCountry}}">
+            <input
+              type="text"
+              id="originCountry"
+              name="originCountry"
+              class="form-control"
+              value="{{recipe.originCountry}}"
+            />
           </div>
           <div class="col-md-6 mb-3">
             <label for="image" class="form-label">Image URL</label>
-            <input type="text" id="image" name="image" class="form-control" value="{{recipe.image}}">
+            <input
+              type="text"
+              id="image"
+              name="image"
+              class="form-control"
+              value="{{recipe.image}}"
+            />
           </div>
         </div>
       </fieldset>
@@ -34,15 +60,33 @@
         <div class="row">
           <div class="col-md-4 mb-3">
             <label for="calories" class="form-label">Calories</label>
-            <input type="number" id="calories" name="calories" class="form-control" value="{{recipe.nutrition.calories}}">
+            <input
+              type="number"
+              id="calories"
+              name="calories"
+              class="form-control"
+              value="{{recipe.nutrition.calories}}"
+            />
           </div>
           <div class="col-md-4 mb-3">
             <label for="protein" class="form-label">Protein</label>
-            <input type="number" id="protein" name="protein" class="form-control" value="{{recipe.nutrition.protein}}">
+            <input
+              type="number"
+              id="protein"
+              name="protein"
+              class="form-control"
+              value="{{recipe.nutrition.protein}}"
+            />
           </div>
           <div class="col-md-4 mb-3">
             <label for="fat" class="form-label">Fat</label>
-            <input type="number" id="fat" name="fat" class="form-control" value="{{recipe.nutrition.fat}}">
+            <input
+              type="number"
+              id="fat"
+              name="fat"
+              class="form-control"
+              value="{{recipe.nutrition.fat}}"
+            />
           </div>
         </div>
       </fieldset>
@@ -51,20 +95,64 @@
       <fieldset>
         <legend class="h5">Recipe Details</legend>
         <div class="mb-3">
-          <label for="ingredients" class="form-label">Ingredients (Separate by comma)</label>
-          <input type="text" id="ingredients" name="ingredients" class="form-control" value="{{recipe.ingredients}}">
+          <label for="ingredients" class="form-label">Ingredients (Separate by
+            comma)</label>
+          <input
+            type="text"
+            id="ingredients"
+            name="ingredients"
+            class="form-control"
+            value="{{recipe.ingredients}}"
+          />
         </div>
         <div class="mb-3">
           <label for="instructions" class="form-label">Instructions</label>
-          <textarea id="instructions" name="instructions" class="form-control" rows="3">{{recipe.instructions}}</textarea>
+          <textarea
+            id="instructions"
+            name="instructions"
+            class="form-control"
+            rows="3"
+          >{{recipe.instructions}}</textarea>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="prepTimeMinutes" class="form-label">Prep Time (Minutes)</label>
+            <input
+              type="number"
+              id="prepTimeMinutes"
+              name="prepTimeMinutes"
+              class="form-control"
+              value="{{recipe.prepTimeMinutes}}"
+              min="0"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="rating" class="form-label">Rating (0-5)</label>
+            <input
+              type="number"
+              id="rating"
+              name="rating"
+              class="form-control"
+              value="{{recipe.rating}}"
+              min="0"
+              max="5"
+              step="0.1"
+            />
+          </div>
         </div>
         <div class="mb-3 form-check">
-          <input type="checkbox" name="isVegetarian" class="form-check-input" id="isVeg" {{#if recipe.isVegetarian}}checked{{/if}}>
+          <input
+            type="checkbox"
+            name="isVegetarian"
+            class="form-check-input"
+            id="isVeg"
+            {{#if recipe.isVegetarian}}checked{{/if}}
+          />
           <label class="form-check-label" for="isVeg">Is Vegetarian?</label>
         </div>
       </fieldset>
 
-      <hr>
+      <hr />
       <!-- Buttons to update the recipe or cancel -->
       <button type="submit" class="btn btn-primary">Update Recipe</button>
       <a href="/recipes/list" class="btn btn-secondary">Cancel</a>

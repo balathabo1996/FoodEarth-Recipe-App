@@ -33,7 +33,7 @@
         "method": "POST",
         "body": {
           "mode": "raw",
-          "raw": "",
+          "raw": "{\r\n    \"recipeId\": 1005,\r\n    \"title\": \"Spicy Chicken Tacos\",\r\n    \"ingredients\": [\r\n        \"Chicken Breast\",\r\n        \"Taco Shells\",\r\n        \"Lettuce\",\r\n        \"Tomato\",\r\n        \"Cheese\",\r\n        \"Salsa\",\r\n        \"Taco Seasoning\"\r\n    ],\r\n    \"instructions\": \"1. Cook the chicken with taco seasoning. 2. Shred the chicken. 3. Assemble tacos with chicken, lettuce, tomato, cheese, and salsa.\",\r\n    \"nutrition\": {\r\n        \"calories\": 450,\r\n        \"protein\": 30,\r\n        \"fat\": 20\r\n    },\r\n    \"isVegetarian\": false,\r\n    \"image\": \"https://images.pexels.com/photos/461198/pexels-photo-461198.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1\",\r\n    \"originCountry\": \"Mexico\"\r\n}\r\n",
           "options": {
             "raw": {
               "language": "json"
