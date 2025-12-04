@@ -1,7 +1,8 @@
 <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4">
   <div class="container-fluid">
     <a class="navbar-brand d-flex align-items-center" href="/">
-      <img src="https://img.freepik.com/premium-vector/simple-refined-childlike-logo-sustainable-planet-with-healthy-food-machines_992397-454.jpg" alt="FoodEarth Logo" width="55" height="55" class="me-2 rounded-circle">
+      <img src="https://img.freepik.com/premium-vector/simple-refined-childlike-logo-sustainable-planet-with-healthy-food-machines_992397-454.jpg"
+           alt="FoodEarth Logo" width="55" height="55" class="me-2 rounded-circle">
       <span class="navbar-brand-text">FoodEarth</span>
     </a>
 
@@ -28,8 +29,38 @@
         </li>
 
         <li class="nav-item">
-            <a class="nav-link {{#if active.search}}active{{/if}}" href="/recipes/search">Search Recipes</a>
+          <a class="nav-link {{#if active.search}}active{{/if}}" href="/recipes/search">Search Recipes</a>
         </li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+
+        {{!-- LOGGED IN --}}
+        {{#if user}}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Welcome, {{user.username}}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+              <li><a class="dropdown-item" href="/user/profile">My Profile</a></li>
+              {{!-- These items will be controlled by JavaScript --}}
+              <li class="admin-only" style="display: none;"><hr class="dropdown-divider"></li>
+              <li class="admin-only" style="display: none;"><a class="dropdown-item" href="/admin/users">Admin Panel</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/api/users/logout">Logout</a></li>
+            </ul>
+          </li>
+
+        {{!-- NOT LOGGED IN --}}
+        {{else}}
+          <li class="nav-item">
+            <a class="nav-link {{#if active.login}}active{{/if}}" href="/login">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{#if active.register}}active{{/if}}" href="/register">Register</a>
+          </li>
+        {{/if}}
+
       </ul>
     </div>
   </div>

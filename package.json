@@ -1,11 +1,14 @@
 {
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "csvtojson": "^2.0.14",
     "dotenv": "^17.2.3",
-    "express": "^5.1.0",
+    "express": "^5.2.1",
     "express-handlebars": "^8.0.4",
     "express-validator": "^7.3.1",
     "hbs": "^4.2.0",
+    "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.0.0",
     "serverless-http": "^4.0.0"
   },

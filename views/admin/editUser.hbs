@@ -1,0 +1,33 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h2>Edit User: {{userToEdit.username}}</h2>
+        </div>
+        <div class="card-body">
+          <form action="/admin/users/edit/{{userToEdit._id}}" method="POST">
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control" id="username" name="username" value="{{userToEdit.username}}" required>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="email" name="email" value="{{userToEdit.email}}" required>
+            </div>
+            <div class="mb-3">
+              <label for="role" class="form-label">Role</label>
+              <select class="form-select" id="role" name="role">
+                <option value="user" {{#if (eq userToEdit.role 'user')}}selected{{/if}}>User</option>
+                <option value="admin" {{#if (eq userToEdit.role 'admin')}}selected{{/if}}>Admin</option>
+              </select>
+            </div>
+            <p class="text-muted">Note: Password cannot be changed from this panel.</p>
+            <button type="submit" class="btn btn-primary">Update User</button>
+            <a href="/admin/users" class="btn btn-secondary">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -7,6 +7,9 @@
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -167,18 +170,41 @@
         font-weight: 600;
       }
 
+      /* Center auth forms vertically */
+      .auth-page main.container {
+        display: flex;
+        align-items: center;
+        /* Remove top margin to allow true vertical centering */
+        margin-top: 0 !important;
+        /* Ensure it takes full available height */
+        flex-grow: 1;
+      }
+
+      /* Styles for password toggle icon */
+      .password-wrapper {
+        position: relative;
+      }
+      .password-wrapper .toggle-password {
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #6c757d; /* A neutral gray */
+      }
     </style>
 </head>
 <body class="{{pageClass}}">
 
     {{> navbar active=active}}
 
-    <main class="container mt-4">
+    <main class="container {{#unless pageClass}}mt-4{{/unless}}">
+        {{> messages}}
         {{{body}}}
     </main>
 
     <footer class="text-center mt-5 py-4 footer-custom">
-        <p>&copy; 2024 FoodEarth. All Rights Reserved.</p>
+        <p>&copy; 2025 FoodEarth. All Rights Reserved.</p>
     </footer>
 
     <!-- Recipe Detail Modal -->
@@ -207,6 +233,11 @@
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
+    {{#if user}}
+    <script>
+      window.currentUser = {{{ json user }}};
+    </script>
+    {{/if}}
     <script>
       const recipeDetailModal = document.getElementById('recipeDetailModal');
       if (recipeDetailModal) {
@@ -248,6 +279,62 @@
       
       // Recipe Filter Logic
       document.addEventListener('DOMContentLoaded', () => {
+          // --- Display Username in Navbar using JavaScript ---
+          if (window.currentUser && window.currentUser.username) {
+            const welcomeLink = document.getElementById('navbarDropdown');
+            if (welcomeLink) {
+              // Update the text content of the welcome link
+              welcomeLink.textContent = `Welcome, ${window.currentUser.username}`;
+            }
+          }
+
+          // --- Display Username and Email on Profile Page using JavaScript ---
+          if (window.currentUser) {
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+
+            if (usernameInput) {
+              usernameInput.value = window.currentUser.username;
+            }
+            if (emailInput) {
+              emailInput.value = window.currentUser.email;
+            }
+          }
+
+          // --- Show Admin Panel Link for Admins using JavaScript ---
+          if (window.currentUser && window.currentUser.role === 'admin') {
+            const adminLinks = document.querySelectorAll('.admin-only');
+            adminLinks.forEach(link => {
+              link.style.display = 'block'; // Show the admin-only links
+            });
+          }
+
+          // Auto-close flash messages after 5 seconds
+          const flashAlert = document.querySelector('.alert-dismissible');
+          if (flashAlert) {
+              setTimeout(() => {
+                  // Use Bootstrap's Alert instance to gracefully close the alert
+                  const bsAlert = new bootstrap.Alert(flashAlert);
+                  bsAlert.close();
+              }, 1000); 
+          }
+
+
+          // Password visibility toggle logic
+          document.querySelectorAll('.toggle-password').forEach(toggle => {
+              toggle.addEventListener('click', function () {
+                  const passwordInput = this.closest('.password-wrapper').querySelector('input');
+                  const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                  passwordInput.setAttribute('type', type);
+                  
+                  // Toggle the icon
+                  this.classList.toggle('bi-eye');
+                  this.classList.toggle('bi-eye-slash');
+              });
+          });
+
+
+          // Existing filter logic
           const filterButtons = document.querySelectorAll('.filter-btn');
           const recipeCards = document.querySelectorAll('.recipe-card');
       

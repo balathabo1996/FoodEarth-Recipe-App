@@ -26,12 +26,12 @@ exports.allRecipes = async (req, res, next) => {
   try {
     // .lean() converts Mongoose documents to plain JS objects (faster)
     const recipes = await Recipe.find().limit(50).lean();
-    
+
     res.render("recipes/list", {
       title: "All Recipes",
       recipes,
       active: { list: true },
-      pageClass: "page-list"
+      pageClass: "page-list",
     });
   } catch (err) {
     next(err);
@@ -44,7 +44,7 @@ exports.renderSearchPage = (req, res) => {
     title: "Search Recipe",
     result: null,
     active: { search: true },
-    pageClass: "page-search"
+    pageClass: "page-search",
   });
 };
 
@@ -56,7 +56,7 @@ exports.listOrigins = async (req, res, next) => {
       title: "Browse by Origin",
       origins,
       active: { origins: true },
-      pageClass: "page-origins"
+      pageClass: "page-origins",
     });
   } catch (err) {
     next(err);
@@ -67,10 +67,11 @@ exports.listOrigins = async (req, res, next) => {
 exports.showByOrigin = async (req, res, next) => {
   const country = req.params.country;
   const recipes = await Recipe.find({ originCountry: country }).lean();
-  res.render("recipes/list", { 
-    title: `Recipes from ${country}`, 
-    recipes, 
-    pageClass: "page-list" });
+  res.render("recipes/list", {
+    title: `Recipes from ${country}`,
+    recipes,
+    pageClass: "page-list",
+  });
 };
 
 // 3. Search by Title
@@ -79,7 +80,7 @@ exports.searchByName = async (req, res) => {
   try {
     // UPDATED: Field is now 'title', not 'Name'
     const results = await Recipe.find({
-      title: { $regex: query, $options: "i" }
+      title: { $regex: query, $options: "i" },
     }).lean();
 
     res.render("recipes/search", {
@@ -88,14 +89,13 @@ exports.searchByName = async (req, res) => {
       searched: true,
       searchQuery: query,
       active: { search: true },
-      pageClass: "page-search"
+      pageClass: "page-search",
     });
-
   } catch (err) {
     res.render("recipes/search", {
       title: "Search Recipe",
       error: "Error searching recipes",
-      active: { search: true }
+      active: { search: true },
     });
   }
 };
@@ -105,7 +105,7 @@ exports.renderCreatePage = (req, res) => {
   res.render("recipes/create", {
     title: "Create Recipe",
     active: { add: true },
-    pageClass: "page-forms"
+    pageClass: "page-forms",
   });
 };
 
@@ -121,33 +121,34 @@ exports.createRecipe = async (req, res, next) => {
         error: "Recipe ID already exists!",
         active: { add: true },
         formData: req.body,
-        pageClass: "page-forms"
+        pageClass: "page-forms",
       });
     }
 
     // UPDATED: Logic to match new Schema
     const newRecipe = new Recipe({
+      user: req.user._id, // Associate the recipe with the logged-in user
       recipeId: req.body.recipeId,
       title: req.body.title, // Was Name
-      
+
       // Handle Ingredients: Split string by comma -> Array of Strings
-      ingredients: req.body.ingredients 
-        ? req.body.ingredients.split(",").map(i => i.trim()) 
+      ingredients: req.body.ingredients
+        ? req.body.ingredients.split(",").map((i) => i.trim())
         : [],
 
       // Handle Instructions: Save as String
-      instructions: req.body.instructions, 
+      instructions: req.body.instructions,
 
       // Handle Nutrition (Nested Object)
       nutrition: {
         calories: req.body.calories || 0,
         protein: req.body.protein || 0,
-        fat: req.body.fat || 0
+        fat: req.body.fat || 0,
       },
 
       isVegetarian: req.body.isVegetarian === "on",
       image: req.body.image,
-      originCountry: req.body.originCountry
+      originCountry: req.body.originCountry,
     });
 
     await newRecipe.save();
@@ -157,18 +158,17 @@ exports.createRecipe = async (req, res, next) => {
       success: "Recipe created successfully!",
       active: { add: true },
       formData: {},
-      pageClass: "page-forms"
+      pageClass: "page-forms",
     });
-
   } catch (err) {
     console.log("Create Error:", err);
     // Render the page again with the error message
     res.render("recipes/create", {
-        title: "Create Recipe",
-        error: "Error creating recipe: " + err.message,
-        active: { add: true },
-        formData: req.body,
-        pageClass: "page-forms"
+      title: "Create Recipe",
+      error: "Error creating recipe: " + err.message,
+      active: { add: true },
+      formData: req.body,
+      pageClass: "page-forms",
     });
   }
 };
@@ -183,17 +183,19 @@ exports.viewRecipe = async (req, res, next) => {
     }
 
     // Construct the full URL for sharing
-    const shareUrl = `${req.protocol}://${req.get('host')}/recipes/view/${req.params.id}`;
+    const shareUrl = `${req.protocol}://${req.get("host")}/recipes/view/${
+      req.params.id
+    }`;
 
     // Check if the request is from our modal's fetch call (by checking a common header)
     // If not, render the full page. Otherwise, render the partial for the modal.
-    const isAjax = req.headers['x-requested-with'] === 'XMLHttpRequest';
+    const isAjax = req.headers["x-requested-with"] === "XMLHttpRequest";
 
     res.render("recipes/view", {
       title: recipe.title,
       recipe,
       shareUrl,
-      layout: !isAjax // Render with layout only if it's NOT an AJAX request
+      layout: !isAjax, // Render with layout only if it's NOT an AJAX request
     });
   } catch (err) {
     next(err);
@@ -205,14 +207,21 @@ exports.renderEditPage = async (req, res, next) => {
   try {
     // Find by the Database ID (_id), not recipeId
     const recipe = await Recipe.findById(req.params.id).lean();
-    
-    if (!recipe) return res.redirect("/recipes/list");
+
+    if (!recipe) {
+      return res.redirect("/recipes/list");
+    }
+
+    // Check if the logged-in user is an admin
+    if (req.user.role !== "admin") {
+      return res.redirect("/recipes/list?error=not_authorized");
+    }
 
     res.render("recipes/edit", {
       title: "Edit Recipe",
       recipe,
       active: { edit: true },
-      pageClass: "page-forms"
+      pageClass: "page-forms",
     });
   } catch (err) {
     next(err);
@@ -224,18 +233,21 @@ exports.updateRecipe = async (req, res, next) => {
   try {
     const id = req.params.id; // The _id from the URL
 
-    // Check if the new recipeId is already taken by another recipe
-    const existingRecipe = await Recipe.findOne({ 
-      recipeId: req.body.recipeId, 
-      _id: { $ne: id } // $ne (not equal) excludes the current document
-    }).lean();
-
-    if (existingRecipe) {
-      // If a duplicate is found, re-render the edit page with an error
-      const recipe = await Recipe.findById(id).lean(); // Get original data for the form
-      req.body._id = id; // Ensure the form action remains correct
-      return res.render("recipes/edit", { title: "Edit Recipe", error: "Recipe ID already exists.", recipe: req.body });
+    const recipe = await Recipe.findById(id);
+    if (!recipe) {
+      return res.status(404).send("Recipe not found");
     }
+
+    // Check if the logged-in user is an admin
+    if (req.user.role !== "admin") {
+      return res.redirect("/recipes/list?error=not_authorized");
+    }
+
+    // Check if the new recipeId is already taken by another recipe
+    const existingRecipe = await Recipe.findOne({
+      recipeId: req.body.recipeId,
+      _id: { $ne: id }, // $ne (not equal) excludes the current document
+    }).lean();
 
     // Prepare the update object
     const updateData = {
@@ -245,18 +257,18 @@ exports.updateRecipe = async (req, res, next) => {
       isVegetarian: req.body.isVegetarian === "on",
       image: req.body.image,
       originCountry: req.body.originCountry,
-      
+
       // Re-process ingredients string -> array
-      ingredients: req.body.ingredients 
-        ? req.body.ingredients.split(",").map(i => i.trim()) 
+      ingredients: req.body.ingredients
+        ? req.body.ingredients.split(",").map((i) => i.trim())
         : [],
 
       // Re-process nutrition
       nutrition: {
         calories: req.body.calories,
         protein: req.body.protein,
-        fat: req.body.fat
-      }
+        fat: req.body.fat,
+      },
     };
 
     // Use findByIdAndUpdate
@@ -267,19 +279,34 @@ exports.updateRecipe = async (req, res, next) => {
     console.error("Update Recipe Error:", err);
     let errorMessage = "Error updating recipe.";
     if (err.code === 11000) {
-      errorMessage = "A recipe with that Recipe ID already exists. Please use a unique ID.";
+      errorMessage =
+        "A recipe with that Recipe ID already exists. Please use a unique ID.";
     }
     // Re-render the edit page with the error
     const recipe = await Recipe.findById(req.params.id).lean();
     req.body._id = req.params.id;
-    res.render("recipes/edit", { title: "Edit Recipe", error: errorMessage, recipe: req.body });
+    res.render("recipes/edit", {
+      title: "Edit Recipe",
+      error: errorMessage,
+      recipe: req.body,
+    });
   }
 };
 
 // 8. Delete Recipe
 exports.deleteRecipe = async (req, res, next) => {
   try {
-    await Recipe.findByIdAndDelete(req.params.id);
+    const recipe = await Recipe.findById(req.params.id);
+
+    if (!recipe) {
+      return res.status(404).send("Recipe not found");
+    }
+
+    // Check if the logged-in user is an admin
+    if (req.user.role !== "admin") {
+      return res.redirect("/recipes/list?error=not_authorized");
+    }
+    await recipe.deleteOne();
     res.redirect("/recipes/list");
   } catch (err) {
     next(err);
