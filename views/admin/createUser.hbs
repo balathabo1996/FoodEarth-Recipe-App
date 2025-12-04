@@ -1,11 +1,14 @@
+<!-- This is the main container for the create user page. -->
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-md-8">
+      <!-- This is the card that contains the create user form. -->
       <div class="card">
         <div class="card-header">
           <h2>Create New User</h2>
         </div>
         <div class="card-body">
+          <!-- This is the form for creating a new user. -->
           <form action="/admin/users/create" method="POST">
             <div class="mb-3">
               <label for="username" class="form-label">Username</label>
@@ -21,6 +24,7 @@
             </div>
             <div class="mb-3">
               <label for="role" class="form-label">Role</label>
+              <!-- This is a dropdown menu for selecting the user's role. -->
               <select class="form-select" id="role" name="role">
                 <option value="user" {{#if (eq formData.role 'user')}}selected{{/if}}>User</option>
                 <option value="admin" {{#if (eq formData.role 'admin')}}selected{{/if}}>Admin</option>

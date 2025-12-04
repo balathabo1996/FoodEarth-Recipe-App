@@ -1,5 +1,7 @@
+<!-- Page to create a new recipe -->
 <h2>Create New Recipe</h2>
 
+<!-- Display error or success messages if they exist -->
 {{#if error}}
   <div class="alert alert-danger">{{error}}</div>
 {{/if}}
@@ -7,9 +9,11 @@
   <div class="alert alert-success">{{success}}</div>
 {{/if}}
 
+<!-- Recipe creation form -->
 <div class="card">
   <div class="card-body">
     <form action="/recipes/create" method="POST">
+      <!-- Basic Information section -->
       <fieldset class="mb-4">
         <legend class="h5">Basic Information</legend>
         <div class="row">
@@ -32,6 +36,7 @@
         </div>
       </fieldset>
 
+      <!-- Nutrition Facts section -->
       <fieldset class="mb-4">
         <legend class="h5">Nutrition Facts</legend>
         <div class="row">
@@ -50,6 +55,7 @@
         </div>
       </fieldset>
 
+      <!-- Recipe Details section -->
       <fieldset>
         <legend class="h5">Recipe Details</legend>
         <div class="mb-3">
@@ -67,6 +73,7 @@
       </fieldset>
 
       <hr>
+      <!-- Submit button to create the recipe -->
       <button type="submit" class="btn btn-success">Create Recipe</button>
     </form>
   </div>

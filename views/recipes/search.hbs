@@ -1,5 +1,7 @@
+<!-- Page for searching recipes -->
 <h2>Search Recipes</h2>
 
+<!-- Search form to find recipes by title -->
 <form action="/recipes/search" method="POST" class="mb-4">
     <div class="input-group">
         <input type="text" id="Name" class="form-control" name="name" placeholder="Search recipes by title..." required>
@@ -7,24 +9,30 @@
     </div>
 </form>
 
+<!-- Check if there are search results to display -->
 {{#if result}}
     <h3 class="mb-4">Search Results for "{{searchQuery}}":</h3>
     <div class="row">
+        <!-- Loop through each recipe in the search result -->
         {{#each result}}
             <div class="col-md-4 mb-4">
                 <div class="card h-100">
+                    <!-- Recipe image, clickable to open modal with details -->
                     <a href="#" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{this._id}}">
                         <img src="{{this.image}}" class="card-img-top" alt="{{this.title}}">
                     </a>
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">
+                            <!-- Recipe title, clickable to open modal with details -->
                             <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{this._id}}">{{this.title}}</a>
                         </h5>
                         <h6 class="card-subtitle mb-2 text-muted">{{this.originCountry}}</h6>
                         <p class="card-text">
                             <strong>Calories:</strong> {{this.nutrition.calories}}<br>
+                            <!-- Display a badge if the recipe is vegetarian -->
                             {{#if this.isVegetarian}}<span class="badge badge-vegetarian">Vegetarian</span>{{/if}}
                         </p>
+                        <!-- Action buttons for each recipe -->
                         <div class="mt-auto">
                             <a href="/recipes/edit/{{this._id}}" class="btn btn-primary btn-sm">Edit</a>
                             <form action="/recipes/delete/{{this._id}}" method="POST" class="d-inline">
@@ -38,6 +46,7 @@
     </div>
 {{/if}}
 
+<!-- Display a message if a search was performed but no results were found -->
 {{#if searched}}
   {{#unless result}}
      <div class="alert alert-warning">No recipes found matching your search.</div>

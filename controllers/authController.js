@@ -1,82 +1,100 @@
+// Import the User model to interact with the database
 const User = require("../models/user");
+// Import the jsonwebtoken library to create and verify tokens
 const jwt = require("jsonwebtoken");
+// Import the express-validator library to check if the user entered the correct information
 const { validationResult } = require("express-validator");
 
-// Generate JWT token
+// This function creates a token that is used to check if a user is logged in
 const generateToken = (id) => {
+  // Create a token with the user's ID, a secret key, and an expiration time of 1 hour
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1h" });
 };
 
-// Register normal user
+// This function creates a new user account
 exports.registerUser = async (req, res) => {
+  // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
+  // Get the username, email, and password from the form
   const { username, email, password } = req.body;
 
+  // If there are errors, show the register page again with an error message
   if (!errors.isEmpty()) {
     return res.status(400).render("register", {
       title: "Register",
       active: { register: true },
-      error_msg: errors.array()[0].msg, // Show the first error
+      error_msg: errors.array()[0].msg, 
       username,
       email,
     });
   }
 
   try {
+    // Create a new user with the information and save them to the database
     await User.create({ username, email, password, role: "user" });
 
-    // Redirect to the login page after successful registration
+    // Go to the login page with a success message
     res.redirect("/login?message=register_success");
   } catch (err) {
+    // If something goes wrong, show an error message
     res.status(500).json({ message: err.message });
   }
 };
 
-// Login user (admin or normal)
+// This function logs in a user
 exports.loginUser = async (req, res) => {
+  // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
+  // Get the email and password from the form
   const { email, password } = req.body;
 
+  // If there are errors, show the login page again with an error message
   if (!errors.isEmpty()) {
     return res.status(400).render("login", {
       title: "Login",
       active: { login: true },
       error_msg: errors.array()[0].msg,
-      email, // Repopulate email
+      email, 
     });
   }
 
   try {
+    // Find the user in the database with the email they entered
     const user = await User.findOne({ email });
+    // If the user exists and the password is correct
     if (user && (await user.matchPassword(password))) {
+      // Create a token for the user
       const token = generateToken(user._id);
 
-      // Set token in a secure, httpOnly cookie
+      // Save the token in a cookie
       res.cookie("token", token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production", // set to true in production
+        secure: process.env.NODE_ENV === "production", 
         sameSite: "strict",
-        maxAge: 3600 * 1000, // 1 hour
+        maxAge: 3600 * 1000, 
       });
 
-      // Redirect to the home page
+      // Go to the homepage with a success message
       res.redirect("/?message=login_success");
     } else {
-      // Render login page with an error
+      // If the user doesn't exist or the password is incorrect, show the login page again with an error message
       res.status(401).render("login", {
         title: "Login",
         active: { login: true },
         error_msg: "Invalid email or password",
-        email: email, // Repopulate the email field
+        email: email, 
       });
     }
   } catch (err) {
+    // If something goes wrong, show an error message
     res.status(500).json({ message: err.message });
   }
 };
 
-// Logout user
+// This function logs out a user
 exports.logoutUser = (req, res) => {
+  // Clear the token cookie
   res.cookie("token", "", { httpOnly: true, expires: new Date(0) });
+  // Go to the homepage with a success message
   res.redirect("/?message=logout_success");
 };

@@ -1,30 +1,31 @@
-// Load environment variables
+// This line loads the environment variables from the .env file
 require("dotenv").config();
 
-// Import dependencies
+// Import all the necessary libraries
 const express = require("express");
 const mongoose = require("mongoose");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const { engine } = require("express-handlebars");
 
-// Import routes
+// Import all the routes
 const recipeRoutes = require("./routes/recipeRoutes");
-const authRoutes = require("./routes/authRoutes"); // User auth routes
+const authRoutes = require("./routes/authRoutes"); 
 const userRoutes = require("./routes/userRoutes");
-const adminRoutes = require("./routes/adminRoutes"); // Admin routes
-const { protect, admin } = require("./middleware/authMiddleware"); // JWT middleware
+const adminRoutes = require("./routes/adminRoutes"); 
+const { protect, admin } = require("./middleware/authMiddleware"); 
 
-// Initialize Express app
+// Create a new express app
 const app = express();
 
-// Middleware
+// Use the middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+// Serve static files from the public folder
 app.use(express.static(path.join(__dirname, "public")));
 
-// Handlebars setup
+// Set up the handlebars view engine
 app.engine(
   ".hbs",
   engine({
@@ -33,7 +34,9 @@ app.engine(
     layoutsDir: path.join(__dirname, "views/layouts"),
     partialsDir: path.join(__dirname, "views/partials"),
     helpers: {
+      // A helper function to convert an object to a JSON string
       json: (context) => JSON.stringify(context),
+      // A helper function to check if two values are equal
       eq: (a, b) => a === b,
     },
   })
@@ -41,65 +44,74 @@ app.engine(
 app.set("view engine", "hbs");
 app.set("views", path.join(__dirname, "views"));
 
-// Environment variables
+// Get the environment variables
 const PORT = process.env.PORT || 8000;
 const DB_NAME = process.env.MONGO_DB || "FoodEarthDB";
 const MONGO_URI = process.env.MONGO_URI;
 
+// If the MongoDB URI is not defined, exit the process
 if (!MONGO_URI) {
   console.error("Error: MONGO_URI is not defined in .env");
   process.exit(1);
 }
 
-// Build MongoDB connection URI
+// Create the MongoDB connection string
 const uri = `${MONGO_URI}/${DB_NAME}?retryWrites=true&w=majority`;
 
-// Connect to MongoDB
+// Connect to the MongoDB database
 mongoose
   .connect(uri)
   .then(() => console.log(`MongoDB connected: ${DB_NAME}`))
   .catch((err) => console.error("MongoDB connection error:", err));
 
-// Mongoose event listeners
+// Set up event listeners for the mongoose connection
 mongoose.connection.on("connected", () => console.log("Mongoose connected"));
 mongoose.connection.on("error", (err) => console.error("Mongoose error:", err));
 mongoose.connection.on("disconnected", () =>
   console.log("Mongoose disconnected")
 );
 
-// Graceful shutdown
+// This function closes the mongoose connection when the app is terminated
 const gracefulShutdown = async () => {
   await mongoose.connection.close();
   console.log("Mongoose disconnected on app termination");
   process.exit(0);
 };
 
+// Listen for the SIGINT and SIGTERM signals to gracefully shut down the app
 process.on("SIGINT", gracefulShutdown);
 process.on("SIGTERM", gracefulShutdown);
 
-// Middleware to make user info available to all views
+// This middleware makes the user's information available to all views
 app.use(async (req, res, next) => {
+  // If there is a token in the cookies
   if (req.cookies.token) {
     try {
+      // Verify the token
       const decoded = require("jsonwebtoken").verify(
         req.cookies.token,
         process.env.JWT_SECRET
       );
+      // Get the user from the database
       const User = require("./models/user");
-      // Make user object available in templates
+      // Make the user object available in the templates
       res.locals.user = await User.findById(decoded.id).select("-password");
     } catch (error) {
+      // If the token is invalid, set the user to null
       res.locals.user = null;
     }
   }
+  // Continue to the next middleware
   next();
 });
 
-// Middleware to handle flash messages from query params
+// This middleware handles flash messages from the query parameters
 app.use((req, res, next) => {
+  // Get the message and error from the query parameters
   const message = req.query.message;
   const error = req.query.error;
 
+  // Set the success message based on the message query parameter
   if (message === "logout_success") {
     res.locals.success_msg = "You have been logged out successfully.";
   } else if (message === "register_success") {
@@ -120,6 +132,7 @@ app.use((req, res, next) => {
     res.locals.success_msg = "User has been deleted successfully.";
   }
 
+  // Set the error message based on the error query parameter
   if (error === "not_authorized") {
     res.locals.error_msg = "You are not authorized to perform that action.";
   } else if (error === "cannot_delete_self") {
@@ -131,48 +144,49 @@ app.use((req, res, next) => {
     res.locals.error_msg = "Administrators cannot edit other admin accounts.";
   }
 
+  // Continue to the next middleware
   next();
 });
 
-// Home route
+// Use the recipe controller for the home route
 const recipeController = require("./controllers/recipeController");
 app.get("/", recipeController.renderHomePage);
 
-// View routes for login and registration
+// Show the login page
 app.get("/login", (req, res) => {
   res.render("login", { title: "Login", active: { login: true } });
 });
 
+// Show the register page
 app.get("/register", (req, res) => {
   res.render("register", {
     title: "Register",
     active: { register: true },
-    pageClass: "auth-page", // Add this class for vertical centering
+    pageClass: "auth-page", 
   });
 });
 
-// Auth API routes
+// Use the authentication routes
 app.use("/api/users", authRoutes);
 
-// User Profile routes
+// Use the user profile routes
 app.use("/user", userRoutes);
 
-// Recipe API routes
-// Protect only routes that modify data (POST, PUT, DELETE)
+// Use the recipe routes
 app.use("/api/recipes", recipeRoutes);
 
-// Admin routes
+// Use the admin routes
 app.use("/admin", adminRoutes);
 
-// Public view routes for recipes
+// Use the recipe routes for the public views
 app.use("/recipes", recipeRoutes);
 
-// 404 handler
+// This middleware handles 404 errors
 app.use((req, res) => {
   res.status(404).json({ error: "Route not found" });
 });
 
-// Global error handler
+// This is the global error handler
 app.use((err, req, res, next) => {
   console.error("Unhandled error:", err);
   res
@@ -180,7 +194,7 @@ app.use((err, req, res, next) => {
     .json({ error: "Internal Server Error", details: err.message });
 });
 
-// Start server
+// Start the server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });

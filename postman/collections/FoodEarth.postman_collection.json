@@ -12,15 +12,15 @@
       "request": {
         "method": "GET",
         "url": {
-          "raw": "http://localhost:8000/api/recipes/",
+          "raw": "http://localhost:8000/recipes/search/",
           "protocol": "http",
           "host": [
             "localhost"
           ],
           "port": "8000",
           "path": [
-            "api",
             "recipes",
+            "search",
             ""
           ]
         }
@@ -30,25 +30,33 @@
       "name": "New Request",
       "id": "f106fc4d-8e7f-448c-8ae9-9589472cdac7",
       "request": {
-        "method": "GET",
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
-          "raw": "http://localhost:8000/api/recipes/149",
+          "raw": "http://localhost:8000/recipes/search",
           "protocol": "http",
           "host": [
             "localhost"
           ],
           "port": "8000",
           "path": [
-            "api",
             "recipes",
-            "149"
+            "search"
           ]
         }
       }
     },
     {
       "name": "New Request",
-      "id": "e269bb4f-819b-44cd-a3f4-5ccd5e674c9f",
+      "id": "c512eb9d-63b6-40ce-9163-7744ac648a32",
       "request": {
         "method": "GET",
         "url": {

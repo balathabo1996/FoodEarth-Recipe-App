@@ -1,12 +1,14 @@
+<!-- This is the main container for the user profile page. -->
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-md-8">
+      <!-- This is the card that contains the user's profile information. -->
       <div class="card">
         <div class="card-header">
           <h2>My Profile</h2>
         </div>
         <div class="card-body">
-          {{!-- Update Username Form --}}
+          <!-- This form allows the user to update their username. -->
           <form action="/user/profile/username" method="POST" class="mb-4">
             <h5 class="mb-3">Update Username</h5>
             <div class="mb-3">
@@ -18,7 +20,7 @@
           
           <hr>
 
-          {{!-- Update Email Form --}}
+          <!-- This form allows the user to update their email address. -->
           <form action="/user/profile/email" method="POST" class="mt-4">
             <h5 class="mb-3">Update Email</h5>
             <div class="mb-3">
@@ -30,13 +32,14 @@
 
           <hr>
 
-          {{!-- Change Password Form --}}
+          <!-- This form allows the user to change their password. -->
           <form action="/user/profile/password" method="POST" class="mt-4">
             <h5 class="mb-3">Change Password</h5>
             <div class="mb-3">
               <label for="currentPassword" class="form-label">Current Password</label>
               <div class="password-wrapper">
                 <input type="password" class="form-control" id="currentPassword" name="currentPassword" required placeholder="Enter your current password">
+                <!-- This is the icon to show/hide the password. -->
                 <i class="bi bi-eye-slash toggle-password"></i>
               </div>
             </div>
@@ -44,6 +47,7 @@
               <label for="newPassword" class="form-label">New Password</label>
               <div class="password-wrapper">
                 <input type="password" class="form-control" id="newPassword" name="newPassword" required placeholder="Enter a new password">
+                <!-- This is the icon to show/hide the password. -->
                 <i class="bi bi-eye-slash toggle-password"></i>
               </div>
             </div>
@@ -51,6 +55,7 @@
               <label for="confirmNewPassword" class="form-label">Confirm New Password</label>
               <div class="password-wrapper">
                 <input type="password" class="form-control" id="confirmNewPassword" name="confirmNewPassword" required placeholder="Confirm your new password">
+                <!-- This is the icon to show/hide the password. -->
                 <i class="bi bi-eye-slash toggle-password"></i>
               </div>
             </div>

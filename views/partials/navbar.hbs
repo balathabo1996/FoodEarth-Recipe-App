@@ -1,16 +1,21 @@
+<!-- Main navigation bar -->
 <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4">
   <div class="container-fluid">
+    <!-- Brand logo and link to the homepage -->
     <a class="navbar-brand d-flex align-items-center" href="/">
       <img src="https://img.freepik.com/premium-vector/simple-refined-childlike-logo-sustainable-planet-with-healthy-food-machines_992397-454.jpg"
            alt="FoodEarth Logo" width="55" height="55" class="me-2 rounded-circle">
       <span class="navbar-brand-text">FoodEarth</span>
     </a>
 
+    <!-- Toggler button for mobile view -->
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
 
+    <!-- Collapsible part of the navbar -->
     <div class="collapse navbar-collapse" id="navbarNav">
+      <!-- Main navigation links -->
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
           <a class="nav-link {{#if active.home}}active{{/if}}" href="/">Home</a>
@@ -33,17 +38,19 @@
         </li>
       </ul>
 
+      <!-- User-related links -->
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
 
-        {{!-- LOGGED IN --}}
+        {{!-- Check if a user is logged in --}}
         {{#if user}}
+          <!-- Dropdown for logged-in users -->
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               Welcome, {{user.username}}
             </a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
               <li><a class="dropdown-item" href="/user/profile">My Profile</a></li>
-              {{!-- These items will be controlled by JavaScript --}}
+              {{!-- These items will be controlled by JavaScript, shown only for admin users --}}
               <li class="admin-only" style="display: none;"><hr class="dropdown-divider"></li>
               <li class="admin-only" style="display: none;"><a class="dropdown-item" href="/admin/users">Admin Panel</a></li>
               <li><hr class="dropdown-divider"></li>
@@ -51,7 +58,7 @@
             </ul>
           </li>
 
-        {{!-- NOT LOGGED IN --}}
+        {{!-- If no user is logged in, show login and register links --}}
         {{else}}
           <li class="nav-item">
             <a class="nav-link {{#if active.login}}active{{/if}}" href="/login">Login</a>

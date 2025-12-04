@@ -1,48 +1,52 @@
+// Import the express library to create a router
 const express = require("express");
+// Create a new router
 const router = express.Router();
+// Import the express-validator library to check if the user entered the correct information
 const { body } = require("express-validator");
+// Import the user controller to handle the logic for the user routes
 const {
   renderProfilePage,
   updateUsername,
   updateEmail,
   updatePassword,
 } = require("../controllers/userController");
+// Import the authentication middleware to protect the routes
 const { protect } = require("../middleware/authMiddleware");
 
-// All routes in this file are automatically prefixed with /user
-
-// @route   GET /user/profile
-// @desc    Render user profile page
+// This route shows the user's profile page
 router.get("/profile", protect, renderProfilePage);
 
-// @route   POST /user/profile/username
-// @desc    Handle user username update
+// This route handles the updating of the user's username
 router.post(
   "/profile/username",
   protect,
+  // Check if the username is not empty
   [body("username", "Username is required").notEmpty().trim()],
   updateUsername
 );
 
-// @route   POST /user/profile/email
-// @desc    Handle user email update
+// This route handles the updating of the user's email
 router.post(
   "/profile/email",
   protect,
+  // Check if the email is a valid email address
   [body("email", "Please enter a valid email").isEmail().normalizeEmail()],
   updateEmail
 );
 
-// @route   POST /user/profile/password
-// @desc    Handle user password update
+// This route handles the updating of the user's password
 router.post(
   "/profile/password",
   protect,
   [
+    // Check if the current password is not empty
     body("currentPassword", "Current password is required").notEmpty(),
+    // Check if the new password is at least 6 characters long
     body("newPassword", "New password must be at least 6 characters").isLength({
       min: 6,
     }),
+    // Check if the new password and confirm new password fields match
     body("confirmNewPassword").custom((value, { req }) => {
       if (value !== req.body.newPassword)
         throw new Error("New passwords do not match.");
@@ -52,4 +56,5 @@ router.post(
   updatePassword
 );
 
+// Export the router to be used in other files
 module.exports = router;

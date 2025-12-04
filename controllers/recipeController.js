@@ -1,32 +1,35 @@
+// Import the Recipe model to interact with the database
 const Recipe = require("../models/recipe");
 
-// NEW: Render the homepage with a featured recipe
+// This function renders the homepage and displays a random recipe.
 exports.renderHomePage = async (req, res, next) => {
   try {
-    // Get the total count of recipes
+    // Count how many recipes are in the database
     const count = await Recipe.countDocuments();
-    // Get a random index
+    // Create a random number to pick a recipe
     const randomIndex = Math.floor(Math.random() * count);
-    // Fetch one random recipe
+    // Get one random recipe from the database
     const featuredRecipe = await Recipe.findOne().skip(randomIndex).lean();
 
+    // Show the homepage with the random recipe
     res.render("home", {
       title: "Welcome",
       featuredRecipe,
       active: { home: true },
     });
   } catch (err) {
-    // If there's an error (e.g., no recipes in DB), render the page without a featured recipe.
+    // If something goes wrong, show the homepage without a recipe
     res.render("home", { title: "Welcome", active: { home: true } });
   }
 };
 
-// 1. List All Recipes
+// This function shows a list of all recipes.
 exports.allRecipes = async (req, res, next) => {
   try {
-    // .lean() converts Mongoose documents to plain JS objects (faster)
+    // Get all recipes from the database, but only the first 50
     const recipes = await Recipe.find().limit(50).lean();
 
+    // Show the list of recipes
     res.render("recipes/list", {
       title: "All Recipes",
       recipes,
@@ -34,12 +37,14 @@ exports.allRecipes = async (req, res, next) => {
       pageClass: "page-list",
     });
   } catch (err) {
+    // If something goes wrong, show an error
     next(err);
   }
 };
 
-// 2. Render Search Page
+// This function shows the search page.
 exports.renderSearchPage = (req, res) => {
+  // Show the search page
   res.render("recipes/search", {
     title: "Search Recipe",
     result: null,
@@ -48,10 +53,12 @@ exports.renderSearchPage = (req, res) => {
   });
 };
 
-// NEW: List all unique origin countries
+// This function shows a list of all the different countries where recipes come from.
 exports.listOrigins = async (req, res, next) => {
   try {
+    // Get all the unique countries from the recipes and sort them alphabetically
     const origins = await Recipe.distinct("originCountry").sort();
+    // Show the list of countries
     res.render("recipes/origins", {
       title: "Browse by Origin",
       origins,
@@ -59,14 +66,18 @@ exports.listOrigins = async (req, res, next) => {
       pageClass: "page-origins",
     });
   } catch (err) {
+    // If something goes wrong, show an error
     next(err);
   }
 };
 
-// NEW: Show all recipes for a specific origin country
+// This function shows all the recipes from a specific country.
 exports.showByOrigin = async (req, res, next) => {
+  // Get the country name from the URL
   const country = req.params.country;
+  // Get all the recipes from that country
   const recipes = await Recipe.find({ originCountry: country }).lean();
+  // Show the list of recipes
   res.render("recipes/list", {
     title: `Recipes from ${country}`,
     recipes,
@@ -74,15 +85,17 @@ exports.showByOrigin = async (req, res, next) => {
   });
 };
 
-// 3. Search by Title
+// This function searches for recipes by their name.
 exports.searchByName = async (req, res) => {
-  const query = req.body.name; // Form input name="name"
+  // Get the name to search for from the form
+  const query = req.body.name;
   try {
-    // UPDATED: Field is now 'title', not 'Name'
+    // Find all the recipes that have that name
     const results = await Recipe.find({
       title: { $regex: query, $options: "i" },
     }).lean();
 
+    // Show the search results
     res.render("recipes/search", {
       title: "Search Results",
       result: results,
@@ -92,6 +105,7 @@ exports.searchByName = async (req, res) => {
       pageClass: "page-search",
     });
   } catch (err) {
+    // If something goes wrong, show an error
     res.render("recipes/search", {
       title: "Search Recipe",
       error: "Error searching recipes",
@@ -100,8 +114,9 @@ exports.searchByName = async (req, res) => {
   }
 };
 
-// 4. Render Create Page
+// This function shows the page where you can create a new recipe.
 exports.renderCreatePage = (req, res) => {
+  // Show the create page
   res.render("recipes/create", {
     title: "Create Recipe",
     active: { add: true },
@@ -109,12 +124,13 @@ exports.renderCreatePage = (req, res) => {
   });
 };
 
-// 5. Create New Recipe
+// This function creates a new recipe and saves it to the database.
 exports.createRecipe = async (req, res, next) => {
   try {
-    // UPDATED: Check 'recipeId' (Number)
+    // Check if a recipe with the same ID already exists
     const exist = await Recipe.findOne({ recipeId: req.body.recipeId }).lean();
 
+    // If it exists, show an error message
     if (exist) {
       return res.render("recipes/create", {
         title: "Create Recipe",
@@ -125,21 +141,18 @@ exports.createRecipe = async (req, res, next) => {
       });
     }
 
-    // UPDATED: Logic to match new Schema
+    // Create a new recipe with the information from the form
     const newRecipe = new Recipe({
-      user: req.user._id, // Associate the recipe with the logged-in user
+      user: req.user._id, 
       recipeId: req.body.recipeId,
-      title: req.body.title, // Was Name
+      title: req.body.title, 
 
-      // Handle Ingredients: Split string by comma -> Array of Strings
       ingredients: req.body.ingredients
         ? req.body.ingredients.split(",").map((i) => i.trim())
         : [],
 
-      // Handle Instructions: Save as String
       instructions: req.body.instructions,
 
-      // Handle Nutrition (Nested Object)
       nutrition: {
         calories: req.body.calories || 0,
         protein: req.body.protein || 0,
@@ -151,8 +164,10 @@ exports.createRecipe = async (req, res, next) => {
       originCountry: req.body.originCountry,
     });
 
+    // Save the new recipe to the database
     await newRecipe.save();
 
+    // Show a success message
     res.render("recipes/create", {
       title: "Create Recipe",
       success: "Recipe created successfully!",
@@ -161,8 +176,8 @@ exports.createRecipe = async (req, res, next) => {
       pageClass: "page-forms",
     });
   } catch (err) {
+    // If something goes wrong, show an error message
     console.log("Create Error:", err);
-    // Render the page again with the error message
     res.render("recipes/create", {
       title: "Create Recipe",
       error: "Error creating recipe: " + err.message,
@@ -173,50 +188,55 @@ exports.createRecipe = async (req, res, next) => {
   }
 };
 
-// NEW: Render a single recipe's detail page
+// This function shows the details of a single recipe.
 exports.viewRecipe = async (req, res, next) => {
   try {
+    // Get the recipe from the database using its ID
     const recipe = await Recipe.findById(req.params.id).lean();
 
+    // If the recipe doesn't exist, show a "not found" error
     if (!recipe) {
       return res.status(404).send("Recipe not found");
     }
 
-    // Construct the full URL for sharing
+    // Create a URL that can be used to share the recipe
     const shareUrl = `${req.protocol}://${req.get("host")}/recipes/view/${
       req.params.id
     }`;
 
-    // Check if the request is from our modal's fetch call (by checking a common header)
-    // If not, render the full page. Otherwise, render the partial for the modal.
+    // Check if the request is an AJAX request
     const isAjax = req.headers["x-requested-with"] === "XMLHttpRequest";
 
+    // Show the recipe details
     res.render("recipes/view", {
       title: recipe.title,
       recipe,
       shareUrl,
-      layout: !isAjax, // Render with layout only if it's NOT an AJAX request
+      layout: !isAjax, 
     });
   } catch (err) {
+    // If something goes wrong, show an error
     next(err);
   }
 };
 
-// 6. Render Edit Page
+// This function shows the page where you can edit a recipe.
 exports.renderEditPage = async (req, res, next) => {
   try {
-    // Find by the Database ID (_id), not recipeId
+    // Get the recipe from the database using its ID
     const recipe = await Recipe.findById(req.params.id).lean();
 
+    // If the recipe doesn't exist, go back to the list of recipes
     if (!recipe) {
       return res.redirect("/recipes/list");
     }
 
-    // Check if the logged-in user is an admin
+    // If the user is not an admin, they are not allowed to edit the recipe
     if (req.user.role !== "admin") {
       return res.redirect("/recipes/list?error=not_authorized");
     }
 
+    // Show the edit page
     res.render("recipes/edit", {
       title: "Edit Recipe",
       recipe,
@@ -224,32 +244,35 @@ exports.renderEditPage = async (req, res, next) => {
       pageClass: "page-forms",
     });
   } catch (err) {
+    // If something goes wrong, show an error
     next(err);
   }
 };
 
-// 7. Update Recipe
+// This function updates a recipe in the database.
 exports.updateRecipe = async (req, res, next) => {
   try {
-    const id = req.params.id; // The _id from the URL
+    // Get the ID of the recipe to update
+    const id = req.params.id; 
 
+    // Get the recipe from the database
     const recipe = await Recipe.findById(id);
     if (!recipe) {
       return res.status(404).send("Recipe not found");
     }
 
-    // Check if the logged-in user is an admin
+    // If the user is not an admin, they are not allowed to update the recipe
     if (req.user.role !== "admin") {
       return res.redirect("/recipes/list?error=not_authorized");
     }
 
-    // Check if the new recipeId is already taken by another recipe
+    // Check if the new recipe ID is already being used by another recipe
     const existingRecipe = await Recipe.findOne({
       recipeId: req.body.recipeId,
-      _id: { $ne: id }, // $ne (not equal) excludes the current document
+      _id: { $ne: id }, 
     }).lean();
 
-    // Prepare the update object
+    // Prepare the updated information for the recipe
     const updateData = {
       recipeId: req.body.recipeId,
       title: req.body.title,
@@ -258,12 +281,10 @@ exports.updateRecipe = async (req, res, next) => {
       image: req.body.image,
       originCountry: req.body.originCountry,
 
-      // Re-process ingredients string -> array
       ingredients: req.body.ingredients
         ? req.body.ingredients.split(",").map((i) => i.trim())
         : [],
 
-      // Re-process nutrition
       nutrition: {
         calories: req.body.calories,
         protein: req.body.protein,
@@ -271,18 +292,19 @@ exports.updateRecipe = async (req, res, next) => {
       },
     };
 
-    // Use findByIdAndUpdate
+    // Update the recipe in the database
     await Recipe.findByIdAndUpdate(id, updateData, { new: true });
 
+    // Go back to the list of recipes
     res.redirect("/recipes/list");
   } catch (err) {
+    // If something goes wrong, show an error message
     console.error("Update Recipe Error:", err);
     let errorMessage = "Error updating recipe.";
     if (err.code === 11000) {
       errorMessage =
         "A recipe with that Recipe ID already exists. Please use a unique ID.";
     }
-    // Re-render the edit page with the error
     const recipe = await Recipe.findById(req.params.id).lean();
     req.body._id = req.params.id;
     res.render("recipes/edit", {
@@ -293,22 +315,27 @@ exports.updateRecipe = async (req, res, next) => {
   }
 };
 
-// 8. Delete Recipe
+// This function deletes a recipe from the database.
 exports.deleteRecipe = async (req, res, next) => {
   try {
+    // Get the recipe from the database
     const recipe = await Recipe.findById(req.params.id);
 
+    // If the recipe doesn't exist, show a "not found" error
     if (!recipe) {
       return res.status(404).send("Recipe not found");
     }
 
-    // Check if the logged-in user is an admin
+    // If the user is not an admin, they are not allowed to delete the recipe
     if (req.user.role !== "admin") {
       return res.redirect("/recipes/list?error=not_authorized");
     }
+    // Delete the recipe
     await recipe.deleteOne();
+    // Go back to the list of recipes
     res.redirect("/recipes/list");
   } catch (err) {
+    // If something goes wrong, show an error
     next(err);
   }
 };

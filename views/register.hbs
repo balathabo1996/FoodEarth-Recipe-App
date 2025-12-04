@@ -1,17 +1,21 @@
+<!-- This is the main container for the registration page. -->
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-md-6">
+      <!-- This is the card that contains the registration form. -->
       <div class="card">
         <div class="card-header">
           <h2>Register</h2>
         </div>
         <div class="card-body">
           {{#if error_msg}}
+            <!-- This section displays an error message if there is one. -->
             <div class="alert alert-danger" role="alert">
               {{error_msg}}
             </div>
           {{/if}}
 
+          <!-- This is the registration form. -->
           <form action="/api/users/register" method="POST">
             <div class="mb-3">
               <label for="username" class="form-label">Username</label>
@@ -25,6 +29,7 @@
               <label for="password" class="form-label">Password</label>
               <div class="password-wrapper">
                 <input type="password" class="form-control" id="password" name="password" required>
+                <!-- This is the icon to show/hide the password. -->
                 <i class="bi bi-eye-slash toggle-password"></i>
               </div>
             </div>
@@ -32,11 +37,13 @@
               <label for="confirmPassword" class="form-label">Confirm Password</label>
               <div class="password-wrapper">
                 <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                <!-- This is the icon to show/hide the password. -->
                 <i class="bi bi-eye-slash toggle-password"></i>
               </div>
             </div>
             <button type="submit" class="btn btn-primary">Register</button>
           </form>
+          <!-- This section contains a link to the login page. -->
           <div class="mt-3 text-center">
             <p>Already have an account? <a href="/login">Login here</a></p>
           </div>

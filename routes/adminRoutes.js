@@ -1,33 +1,32 @@
+// Import the express library to create a router
 const express = require("express");
+// Create a new router
 const router = express.Router();
+// Import the admin controller to handle the logic for the admin routes
 const adminController = require("../controllers/adminController");
+// Import the authentication middleware to protect the routes
 const { protect, admin } = require("../middleware/authMiddleware");
 
-// All routes in this file are protected and require admin privileges
+// All routes in this file are protected and can only be accessed by admins
 router.use(protect, admin);
 
-// @route   GET /admin/users
-// @desc    Display list of all users
+// This route shows a list of all users
 router.get("/users", adminController.listUsers);
 
-// @route   GET /admin/users/create
-// @desc    Display form to create a user
+// This route shows the page where an admin can create a new user
 router.get("/users/create", adminController.renderCreateUserPage);
 
-// @route   POST /admin/users/create
-// @desc    Handle creation of a new user
+// This route handles the creation of a new user
 router.post("/users/create", adminController.createUser);
 
-// @route   GET /admin/users/edit/:id
-// @desc    Display form to edit a user
+// This route shows the page where an admin can edit a user's information
 router.get("/users/edit/:id", adminController.renderEditUserPage);
 
-// @route   POST /admin/users/edit/:id
-// @desc    Handle update of a user
+// This route handles the updating of a user's information
 router.post("/users/edit/:id", adminController.updateUser);
 
-// @route   POST /admin/users/delete/:id
-// @desc    Handle deletion of a user
+// This route handles the deletion of a user
 router.post("/users/delete/:id", adminController.deleteUser);
 
+// Export the router to be used in other files
 module.exports = router;

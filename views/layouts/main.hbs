@@ -5,18 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{title}} - FoodEarth</title>
     
-    <!-- Bootstrap CSS -->
+    <!-- This is the CSS for Bootstrap, a popular CSS framework. -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
+    <!-- This is the CSS for Bootstrap Icons, a set of icons that can be used with Bootstrap. -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
-    <!-- Google Fonts -->
+    <!-- These are the Google Fonts used in the website. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- This is the custom CSS for the website. -->
     <style>
+      /* These are the color variables used in the website. */
       :root {
         --primary-color: #4CAF50; /* A fresh, food-friendly green */
         --secondary-color: #ff9800; /* A warm, inviting orange */
@@ -24,6 +25,7 @@
         --light-bg: #f8f9fa;
       }
 
+      /* These are the default styles for the body of the website. */
       body {
         font-family: 'Poppins', sans-serif;
         color: #f1f1f1; /* Light text for dark background */
@@ -31,13 +33,13 @@
         background-attachment: fixed;
         background-position: center;
         
-        /* Sticky Footer Fix */
+        /* This is a fix for the sticky footer. */
         display: flex;
         flex-direction: column;
         min-height: 100vh;
       }
       
-      /* Page-specific backgrounds */
+      /* These are the page-specific background images. */
       body { /* Default/Home background */
         background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.pexels.com/photos/376464/pexels-photo-376464.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
       }
@@ -51,6 +53,7 @@
         background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.pexels.com/photos/3184433/pexels-photo-3184433.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
       }
 
+      /* These are the styles for the h2 headings. */
       h2 {
         color: white;
         background-color: rgba(76, 175, 80, 0.85); /* Semi-transparent primary color */
@@ -62,20 +65,24 @@
         border-bottom: 2px solid var(--secondary-color);
       }
 
+      /* This allows the main content to grow and push the footer down. */
       main.container {
-        flex: 1; /* Allows main content to grow and push footer down */
+        flex: 1; 
       }
 
+      /* These are the styles for the navbar. */
       .navbar {
         box-shadow: 0 2px 4px rgba(0,0,0,.1);
       }
 
+      /* These are the styles for the hero section of the homepage. */
       .hero-section {
         background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
         background-size: cover;
         background-position: center;
       }
 
+      /* These are the styles for the custom navbar. */
       .navbar-custom {
         /* A subtle gradient for a more modern feel */
         background: linear-gradient(to right, #2E7D32, #1B5E20); /* Darker green gradient */
@@ -104,6 +111,7 @@
         border-radius: 6px;
       }
 
+      /* These are the styles for the cards. */
       .card {
         background-color: rgba(30, 30, 30, 0.85); /* Dark semi-transparent card */
         color: #f1f1f1; /* Light text inside cards */
@@ -130,7 +138,7 @@
         color: #f1f1f1 !important;
       }
 
-      /* --- Button Overrides --- */
+      /* --- These are the styles for the buttons. --- */
       .btn-primary {
         background-color: var(--primary-color);
         border-color: var(--primary-color);
@@ -146,6 +154,7 @@
         background-color: var(--primary-color);
       }
 
+      /* These are the styles for the footer. */
       .footer-custom {
         background-color: #343a40;
         color: white;
@@ -157,12 +166,12 @@
         backdrop-filter: blur(5px);
       }
 
-      /* Social Share Buttons */
+      /* These are the styles for the social share buttons. */
       .btn-facebook { background-color: #1877F2; color: white; }
       .btn-twitter { background-color: #1DA1F2; color: white; }
       .btn-pinterest { background-color: #E60023; color: white; }
 
-      /* Filter Buttons */
+      /* These are the styles for the filter buttons. */
       .filter-btn.active {
         background-color: var(--secondary-color);
         color: white;
@@ -170,7 +179,7 @@
         font-weight: 600;
       }
 
-      /* Center auth forms vertically */
+      /* This vertically centers the authentication forms. */
       .auth-page main.container {
         display: flex;
         align-items: center;
@@ -180,7 +189,7 @@
         flex-grow: 1;
       }
 
-      /* Styles for password toggle icon */
+      /* These are the styles for the password toggle icon. */
       .password-wrapper {
         position: relative;
       }
@@ -196,18 +205,22 @@
 </head>
 <body class="{{pageClass}}">
 
-    {{> navbar active=active}}
+    <!-- This includes the navbar partial. -->
+    {{!-- {{> navbar active=active}} --}}
 
     <main class="container {{#unless pageClass}}mt-4{{/unless}}">
+        <!-- This includes the messages partial, which displays flash messages. -->
         {{> messages}}
+        <!-- This is where the content of the page will be rendered. -->
         {{{body}}}
     </main>
 
+    <!-- This is the footer of the website. -->
     <footer class="text-center mt-5 py-4 footer-custom">
         <p>&copy; 2025 FoodEarth. All Rights Reserved.</p>
     </footer>
 
-    <!-- Recipe Detail Modal -->
+    <!-- This is the modal for displaying recipe details. -->
     <div class="modal fade" id="recipeDetailModal" tabindex="-1" aria-labelledby="recipeDetailModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -216,7 +229,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body" id="modalRecipeBody">
-            <!-- Content will be loaded here by JavaScript -->
+            <!-- The content of the modal will be loaded here by JavaScript. -->
             <div class="text-center">
               <div class="spinner-border text-success" role="status">
                 <span class="visually-hidden">Loading...</span>
@@ -230,10 +243,11 @@
       </div>
     </div>
 
-    <!-- Bootstrap JS Bundle -->
+    <!-- This is the JavaScript for Bootstrap. -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     {{#if user}}
+    <!-- This script makes the current user's information available to the client-side JavaScript. -->
     <script>
       window.currentUser = {{{ json user }}};
     </script>
@@ -241,18 +255,19 @@
     <script>
       const recipeDetailModal = document.getElementById('recipeDetailModal');
       if (recipeDetailModal) {
+          // This event listener is triggered when the recipe detail modal is shown.
           recipeDetailModal.addEventListener('show.bs.modal', async (event) => {
               const button = event.relatedTarget;
               const recipeId = button.getAttribute('data-id');
               const modalBody = document.getElementById('modalRecipeBody');
               const modalTitle = document.getElementById('modalRecipeTitle');
       
-              // Reset modal content and show spinner
+              // Reset the modal content and show a spinner.
               modalTitle.textContent = 'Loading...';
               modalBody.innerHTML = `<div class="text-center"><div class="spinner-border text-success" role="status"><span class="visually-hidden">Loading...</span></div></div>`;
       
               try {
-                  // Fetch recipe data from our API endpoint
+                  // Fetch the recipe data from the API.
                   const response = await fetch(`/recipes/view/${recipeId}`, {
                       headers: {
                           'X-Requested-With': 'XMLHttpRequest'
@@ -262,8 +277,7 @@
       
                   const recipeHtml = await response.text();
       
-                  // The response is the rendered HTML of the view page, so we can inject it.
-                  // We need to parse it to extract the title and body content.
+                  // Parse the HTML response to extract the title and body content.
                   const parser = new DOMParser();
                   const doc = parser.parseFromString(recipeHtml, 'text/html');
       
@@ -271,24 +285,24 @@
                   modalBody.innerHTML = doc.querySelector('.card').outerHTML;
       
               } catch (error) {
+                  // If there is an error, display an error message in the modal.
                   modalTitle.textContent = 'Error';
                   modalBody.innerHTML = `<p class="text-danger">${error.message}</p>`;
               }
           });
       }
       
-      // Recipe Filter Logic
       document.addEventListener('DOMContentLoaded', () => {
-          // --- Display Username in Navbar using JavaScript ---
+          // This displays the username in the navbar.
           if (window.currentUser && window.currentUser.username) {
             const welcomeLink = document.getElementById('navbarDropdown');
             if (welcomeLink) {
-              // Update the text content of the welcome link
+              // Update the text content of the welcome link.
               welcomeLink.textContent = `Welcome, ${window.currentUser.username}`;
             }
           }
 
-          // --- Display Username and Email on Profile Page using JavaScript ---
+          // This displays the username and email on the profile page.
           if (window.currentUser) {
             const usernameInput = document.getElementById('username');
             const emailInput = document.getElementById('email');
@@ -301,40 +315,40 @@
             }
           }
 
-          // --- Show Admin Panel Link for Admins using JavaScript ---
+          // This shows the admin panel link for admins.
           if (window.currentUser && window.currentUser.role === 'admin') {
             const adminLinks = document.querySelectorAll('.admin-only');
             adminLinks.forEach(link => {
-              link.style.display = 'block'; // Show the admin-only links
+              link.style.display = 'block'; // Show the admin-only links.
             });
           }
 
-          // Auto-close flash messages after 5 seconds
+          // This automatically closes flash messages after 5 seconds.
           const flashAlert = document.querySelector('.alert-dismissible');
           if (flashAlert) {
               setTimeout(() => {
-                  // Use Bootstrap's Alert instance to gracefully close the alert
+                  // Use Bootstrap's Alert instance to gracefully close the alert.
                   const bsAlert = new bootstrap.Alert(flashAlert);
                   bsAlert.close();
               }, 1000); 
           }
 
 
-          // Password visibility toggle logic
+          // This is the logic for the password visibility toggle.
           document.querySelectorAll('.toggle-password').forEach(toggle => {
               toggle.addEventListener('click', function () {
                   const passwordInput = this.closest('.password-wrapper').querySelector('input');
                   const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
                   passwordInput.setAttribute('type', type);
                   
-                  // Toggle the icon
+                  // Toggle the icon.
                   this.classList.toggle('bi-eye');
                   this.classList.toggle('bi-eye-slash');
               });
           });
 
 
-          // Existing filter logic
+          // This is the logic for the recipe filter buttons.
           const filterButtons = document.querySelectorAll('.filter-btn');
           const recipeCards = document.querySelectorAll('.recipe-card');
       

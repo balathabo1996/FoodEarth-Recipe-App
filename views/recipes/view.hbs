@@ -1,21 +1,24 @@
+<!-- Page to display a single recipe's details -->
 <h2>{{recipe.title}}</h2>
 
 <div class="card">
     <div class="card-body">
         <div class="row">
-            <!-- Image Column -->
+            <!-- Left column for the recipe image -->
             <div class="col-md-5">
                 <img src="{{recipe.image}}" alt="{{recipe.title}}" class="img-fluid rounded mb-3">
+                <!-- Display a badge if the recipe is vegetarian -->
                 {{#if recipe.isVegetarian}}
                     <span class="badge badge-vegetarian fs-6">Vegetarian</span>
                 {{/if}}
             </div>
 
-            <!-- Details Column -->
+            <!-- Right column for recipe details -->
             <div class="col-md-7">
                 <h4>{{recipe.originCountry}}</h4>
                 <hr>
 
+                <!-- Nutrition facts section -->
                 <h5>Nutrition Facts</h5>
                 <ul class="list-unstyled">
                     <li><strong>Calories:</strong> {{recipe.nutrition.calories}}</li>
@@ -23,8 +26,10 @@
                     <li><strong>Fat:</strong> {{recipe.nutrition.fat}}g</li>
                 </ul>
 
+                <!-- Ingredients list -->
                 <h5>Ingredients</h5>
                 <ul class="list-group list-group-flush mb-3">
+                    <!-- Loop through each ingredient -->
                     {{#each recipe.ingredients}}
                         <li class="list-group-item bg-transparent">{{this}}</li>
                     {{/each}}
@@ -32,16 +37,17 @@
             </div>
         </div>
 
-        <!-- Instructions Section -->
+        <!-- Instructions section -->
         <div class="mt-4 pt-3 border-top">
             <h5>Instructions</h5>
             <p style="white-space: pre-wrap;">{{recipe.instructions}}</p>
         </div>
 
-        <!-- Share Section -->
+        <!-- Social media sharing section -->
         <div class="mt-4 pt-3 border-top">
             <h5>Share this Recipe</h5>
             <div class="d-flex flex-wrap gap-2">
+                <!-- Links to share the recipe on different platforms -->
                 <a href="https://www.facebook.com/sharer/sharer.php?u={{shareUrl}}" target="_blank" class="btn btn-sm btn-facebook">Facebook</a>
                 <a href="https://twitter.com/intent/tweet?url={{shareUrl}}&text=Check out this recipe: {{recipe.title}}" target="_blank" class="btn btn-sm btn-twitter">Twitter</a>
                 <a href="https://pinterest.com/pin/create/button/?url={{shareUrl}}&media={{recipe.image}}&description={{recipe.title}}" target="_blank" class="btn btn-sm btn-pinterest">Pinterest</a>

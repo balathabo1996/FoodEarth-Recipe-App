@@ -1,12 +1,14 @@
+// Import the User model to interact with the database
 const User = require("../models/user");
+// Import the express-validator library to check if the user entered the correct information
 const { validationResult } = require("express-validator");
 
 /**
- * @desc    Render the user profile page
- * @route   GET /user/profile
- * @access  Private
+ * This function shows the user's profile page.
+ * It is a private page, so the user must be logged in to see it.
  */
 exports.renderProfilePage = (req, res) => {
+  // Show the profile page
   res.render("profile", {
     title: "My Profile",
     active: { profile: true },
@@ -15,12 +17,13 @@ exports.renderProfilePage = (req, res) => {
 };
 
 /**
- * @desc    Update username
- * @route   POST /user/profile/username
- * @access  Private
+ * This function updates the user's username.
+ * It is a private page, so the user must be logged in to do this.
  */
 exports.updateUsername = async (req, res) => {
+  // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
+  // If there are errors, show the profile page again with an error message
   if (!errors.isEmpty()) {
     return res.status(400).render("profile", {
       title: "My Profile",
@@ -28,21 +31,28 @@ exports.updateUsername = async (req, res) => {
     });
   }
 
+  // Get the new username from the form
   const { username } = req.body;
 
   try {
+    // Find the user in the database
     const user = await User.findById(req.user._id);
+    // If the user exists, update their username
     if (user) {
       user.username = username;
+      // Save the updated user to the database
       await user.save();
+      // Go back to the profile page with a success message
       res.redirect("/user/profile?message=username_updated");
     } else {
+      // If the user doesn't exist, show an error message
       res.status(404).render("profile", {
         title: "My Profile",
         error_msg: "User not found.",
       });
     }
   } catch (err) {
+    // If something goes wrong, show an error message
     res
       .status(500)
       .render("profile", { title: "My Profile", error_msg: "Server error." });
@@ -50,12 +60,13 @@ exports.updateUsername = async (req, res) => {
 };
 
 /**
- * @desc    Update user email
- * @route   POST /user/profile/email
- * @access  Private
+ * This function updates the user's email.
+ * It is a private page, so the user must be logged in to do this.
  */
 exports.updateEmail = async (req, res) => {
+  // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
+  // If there are errors, show the profile page again with an error message
   if (!errors.isEmpty()) {
     return res.status(400).render("profile", {
       title: "My Profile",
@@ -63,29 +74,36 @@ exports.updateEmail = async (req, res) => {
     });
   }
 
+  // Get the new email from the form
   const { email } = req.body;
 
   try {
+    // Find the user in the database
     const user = await User.findById(req.user._id);
 
+    // If the user exists, update their email
     if (user) {
       user.email = email;
+      // Save the updated user to the database
       await user.save();
+      // Go back to the profile page with a success message
       res.redirect("/user/profile?message=email_updated");
     } else {
+      // If the user doesn't exist, show an error message
       res.status(404).render("profile", {
         title: "My Profile",
         error_msg: "User not found.",
       });
     }
   } catch (err) {
-    // Handle potential duplicate email error from the database
+    // If the new email is already being used by another account, show an error message
     if (err.code === 11000) {
       return res.status(400).render("profile", {
         title: "My Profile",
         error_msg: "An account with that email already exists.",
       });
     }
+    // If something else goes wrong, show an error message
     res.status(500).render("profile", {
       title: "My Profile",
       error_msg: "Server error. Please try again.",
@@ -94,12 +112,13 @@ exports.updateEmail = async (req, res) => {
 };
 
 /**
- * @desc    Update user password
- * @route   POST /user/profile/password
- * @access  Private
+ * This function updates the user's password.
+ * It is a private page, so the user must be logged in to do this.
  */
 exports.updatePassword = async (req, res) => {
+  // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
+  // If there are errors, show the profile page again with an error message
   if (!errors.isEmpty()) {
     return res.status(400).render("profile", {
       title: "My Profile",
@@ -107,22 +126,29 @@ exports.updatePassword = async (req, res) => {
     });
   }
 
+  // Get the current password and the new password from the form
   const { currentPassword, newPassword } = req.body;
 
   try {
+    // Find the user in the database
     const user = await User.findById(req.user._id);
 
+    // If the user exists and the current password is correct, update the password
     if (user && (await user.matchPassword(currentPassword))) {
-      user.password = newPassword; // The pre-save hook in your model will hash it
+      user.password = newPassword; 
+      // Save the updated user to the database
       await user.save();
+      // Go back to the profile page with a success message
       res.redirect("/user/profile?message=password_updated");
     } else {
+      // If the current password is incorrect, show an error message
       res.status(401).render("profile", {
         title: "My Profile",
         error_msg: "Incorrect current password.",
       });
     }
   } catch (err) {
+    // If something goes wrong, show an error message
     res
       .status(500)
       .render("profile", { title: "My Profile", error_msg: "Server error." });

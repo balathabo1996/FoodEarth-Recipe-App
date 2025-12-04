@@ -1,8 +1,11 @@
+<!-- Page to edit an existing recipe -->
 <h2>Edit Recipe: {{recipe.title}}</h2>
 
+<!-- Form for editing the recipe, pre-filled with existing data -->
 <div class="card">
   <div class="card-body">
     <form action="/recipes/edit/{{recipe._id}}" method="POST">
+      <!-- Basic Information section -->
       <fieldset class="mb-4">
         <legend class="h5">Basic Information</legend>
         <div class="row">
@@ -25,6 +28,7 @@
         </div>
       </fieldset>
 
+      <!-- Nutrition Facts section -->
       <fieldset class="mb-4">
         <legend class="h5">Nutrition Facts</legend>
         <div class="row">
@@ -43,6 +47,7 @@
         </div>
       </fieldset>
 
+      <!-- Recipe Details section -->
       <fieldset>
         <legend class="h5">Recipe Details</legend>
         <div class="mb-3">
@@ -60,6 +65,7 @@
       </fieldset>
 
       <hr>
+      <!-- Buttons to update the recipe or cancel -->
       <button type="submit" class="btn btn-primary">Update Recipe</button>
       <a href="/recipes/list" class="btn btn-secondary">Cancel</a>
     </form>

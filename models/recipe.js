@@ -1,40 +1,43 @@
+// Import the mongoose library to create a schema
 const mongoose = require("mongoose");
 
-// 1. Define the Nested Schema for Nutrition
-// This matches the "nutrition": { ... } object in your JSON
+// This is the schema for the nutrition information of a recipe
 const NutritionSchema = new mongoose.Schema({
+  // The number of calories in the recipe
   calories: { type: Number, min: 0 },
+  // The amount of protein in the recipe
   protein: { type: Number, min: 0 },
+  // The amount of fat in the recipe
   fat: { type: Number, min: 0 },
+  // The amount of sugar in the recipe
   sugar: { type: Number, min: 0 },
 });
 
-// 2. Define the Main Recipe Schema
+// This is the main schema for a recipe
 const RecipeSchema = new mongoose.Schema(
   {
-    // Link to the user who created the recipe
+    // A link to the user who created the recipe
     user: {
       type: mongoose.Schema.Types.ObjectId,
       required: true,
       ref: "User",
     },
 
-    // Matches "recipeId": 1001
+    // A unique ID for the recipe
     recipeId: {
       type: Number,
       required: true,
       unique: true,
     },
 
-    // Matches "title": "Classic Margherita Pizza"
+    // The name of the recipe
     title: {
       type: String,
       required: true,
       trim: true,
     },
 
-    // Matches "ingredients": ["Dough", "Sauce"]
-    // (Your JSON has an array of Strings, not Objects)
+    // A list of ingredients for the recipe
     ingredients: [
       {
         type: String,
@@ -42,51 +45,47 @@ const RecipeSchema = new mongoose.Schema(
       },
     ],
 
-    // Matches "instructions": "Roll dough..."
+    // The instructions for making the recipe
     instructions: {
       type: String,
       trim: true,
     },
 
-    // Matches "nutrition": { ... }
-    // This satisfies the "ONE nested object" requirement
+    // The nutrition information for the recipe
     nutrition: NutritionSchema,
 
-    // Matches "isVegetarian": true
-    // This satisfies the "ONE boolean field" requirement
+    // Whether the recipe is vegetarian or not
     isVegetarian: {
       type: Boolean,
       default: false,
     },
 
-    // Matches "image": "https://..."
-    // This satisfies the "ONE image URL field" requirement
+    // A URL for an image of the recipe
     image: {
       type: String,
       default: "",
     },
 
-    // Matches "originCountry": "Italy"
-    // This satisfies the "ONE location field" requirement
+    // The country where the recipe comes from
     originCountry: {
       type: String,
       default: "Unknown",
     },
 
-    // Matches "prepTimeMinutes": 15
+    // The time it takes to prepare the recipe in minutes
     prepTimeMinutes: {
       type: Number,
       min: 0,
     },
 
-    // Matches "rating": 4.8
+    // The rating of the recipe from 0 to 5
     rating: {
       type: Number,
       min: 0,
       max: 5,
     },
 
-    // Matches "tags": ["Dinner", "Italian"]
+    // A list of tags for the recipe
     tags: [
       {
         type: String,
@@ -95,9 +94,12 @@ const RecipeSchema = new mongoose.Schema(
     ],
   },
   {
-    timestamps: true, // Adds createdAt and updatedAt automatically
-    collection: "Recipes", // Forces Mongoose to look in the "Recipes" collection
+    // Automatically add timestamps for when the recipe was created and updated
+    timestamps: true, 
+    // The name of the collection in the database
+    collection: "Recipes", 
   }
 );
 
+// Export the Recipe model to be used in other files
 module.exports = mongoose.model("Recipe", RecipeSchema, "Recipes");
