@@ -142,6 +142,7 @@ main.container {
 /* --- Navbar --- */
 .navbar-custom {
   background: rgba(15, 30, 15, 0.9);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--glass-border);
   padding: 1rem 0;
@@ -198,6 +199,7 @@ main.container {
 /* --- Cards --- */
 .card {
   background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(16px);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
@@ -406,6 +408,7 @@ main.container {
 .dropdown-menu {
   background-color: rgba(25, 25, 25, 0.95);
   border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
@@ -434,6 +437,7 @@ main.container {
 .modal-content {
   background-color: rgba(25, 25, 25, 0.95);
   border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: var(--text-light);
   border-radius: 20px;
