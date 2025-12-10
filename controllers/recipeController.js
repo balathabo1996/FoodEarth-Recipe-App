@@ -48,6 +48,10 @@ exports.allRecipes = async (req, res, next) => {
       };
     });
 
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ recipes, pagination: { pageCount, currentPage: page } });
+    }
+
     res.render("recipes/list", {
       title: "All Recipes",
       recipes,
@@ -89,6 +93,11 @@ exports.listOrigins = async (req, res, next) => {
   try {
     // Get all the unique countries from the recipes and sort them alphabetically
     const origins = await Recipe.distinct("originCountry").sort();
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ origins });
+    }
+
     // Show the list of countries
     res.render("recipes/origins", {
       title: "Browse by Origin",
@@ -97,6 +106,9 @@ exports.listOrigins = async (req, res, next) => {
       pageClass: "page-origins",
     });
   } catch (err) {
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(500).json({ message: err.message });
+    }
     // If something goes wrong, show an error
     next(err);
   }
@@ -131,6 +143,10 @@ exports.searchByName = async (req, res) => {
     }).lean();
 
     // Show the search results
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ results });
+    }
+
     res.render("recipes/search", {
       title: "Search Results",
       result: results,
@@ -171,6 +187,9 @@ exports.createRecipe = async (req, res, next) => {
 
     // If it exists, show an error message
     if (exist) {
+      if (req.accepts('html', 'json') === 'json') {
+        return res.status(400).json({ message: "Recipe ID already exists!" });
+      }
       return res.render("recipes/create", {
         title: "Create Recipe",
         error: "Recipe ID already exists!",
@@ -208,6 +227,10 @@ exports.createRecipe = async (req, res, next) => {
     // Save the new recipe to the database
     await newRecipe.save();
 
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(201).json({ message: "Recipe created successfully!", recipe: newRecipe });
+    }
+
     // Show a success message
     res.render("recipes/create", {
       title: "Create Recipe",
@@ -219,6 +242,9 @@ exports.createRecipe = async (req, res, next) => {
   } catch (err) {
     // If something goes wrong, show an error message
     console.log("Create Error:", err);
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(500).json({ message: "Error creating recipe: " + err.message });
+    }
     res.render("recipes/create", {
       title: "Create Recipe",
       error: "Error creating recipe: " + err.message,
@@ -248,6 +274,10 @@ exports.viewRecipe = async (req, res, next) => {
 
     // Check if the request is an AJAX request
     const isAjax = req.headers["x-requested-with"] === "XMLHttpRequest";
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json(recipe);
+    }
 
     // Show the recipe details
     res.render("recipes/view", {
@@ -341,7 +371,11 @@ exports.updateRecipe = async (req, res, next) => {
     };
 
     // Update the recipe in the database
-    await Recipe.findByIdAndUpdate(id, updateData, { new: true });
+    const updatedRecipe = await Recipe.findByIdAndUpdate(id, updateData, { new: true });
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ message: "Recipe updated successfully", recipe: updatedRecipe });
+    }
 
     // Go back to the list of recipes
     res.redirect("/recipes/list");
@@ -382,6 +416,10 @@ exports.deleteRecipe = async (req, res, next) => {
     }
     // Delete the recipe
     await recipe.deleteOne();
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ message: "Recipe deleted successfully" });
+    }
     // Go back to the list of recipes
     res.redirect("/recipes/list");
   } catch (err) {

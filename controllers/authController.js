@@ -33,11 +33,22 @@ exports.registerUser = async (req, res) => {
 
   try {
     // Create a new user with the information and save them to the database
-    await User.create({ username, email, password, role: "user" });
+    const newUser = await User.create({ username, email, password, role: "user" });
+
+    // Check if client wants JSON
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(201).json({
+        message: "User registered successfully",
+        user: { id: newUser._id, username: newUser.username, email: newUser.email }
+      });
+    }
 
     // Go to the login page with a success message
     res.redirect("/login?message=register_success");
   } catch (err) {
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(500).json({ message: err.message });
+    }
     // If something goes wrong, show an error message
     res.status(500).json({ message: err.message });
   }
@@ -78,10 +89,24 @@ exports.loginUser = async (req, res) => {
         maxAge: 3600 * 1000,
       });
 
+      // Check if client wants JSON
+      if (req.accepts('html', 'json') === 'json') {
+        return res.json({
+          message: "Login successful",
+          token,
+          user: { id: user._id, username: user.username, email: user.email }
+        });
+      }
+
       // Go to the homepage with a success message
       res.redirect("/?message=login_success");
     } else {
-      // If the user doesn't exist or the password is incorrect, show the login page again with an error message
+      // If the user doesn't exist or the password is incorrect
+      if (req.accepts('html', 'json') === 'json') {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Show the login page again with an error message
       res.status(401).render("login", {
         title: "Login",
         active: { login: true },
@@ -101,6 +126,11 @@ exports.loginUser = async (req, res) => {
 exports.logoutUser = (req, res) => {
   // Clear the token cookie
   res.cookie("token", "", { httpOnly: true, expires: new Date(0) });
+
+  if (req.accepts('html', 'json') === 'json') {
+    return res.json({ message: "Logged out successfully" });
+  }
+
   // Go to the homepage with a success message
   res.redirect("/?message=logout_success");
 };

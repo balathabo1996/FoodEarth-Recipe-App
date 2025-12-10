@@ -2,67 +2,472 @@
   "info": {
     "_postman_id": "89ad4367-4fb6-4ce7-a0a9-57a5f94ffca5",
     "name": "FoodEarth",
-    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "description": "Comprehensive Postman collection for FoodEarth application.\n\nIncludes folders for:\n- Auth (Login, Register)\n- Recipes (CRUD operations)\n- User (Profile updates)\n- Admin (User management)\n\nNote: This API expects `x-www-form-urlencoded` data.\n\n**IMPORTANT**: All requests include `Accept: application/json` header to receive JSON responses instead of HTML.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "New Request",
-      "id": "3eb2ce47-1730-4346-9a00-51c8a4c9bfcc",
-      "request": {
-        "method": "GET",
-        "url": {
-          "raw": "http://localhost:8000/recipes/search/",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "8000",
-          "path": [
-            "recipes",
-            "search",
-            ""
-          ]
-        }
-      }
-    },
-    {
-      "name": "New Request",
-      "id": "f106fc4d-8e7f-448c-8ae9-9589472cdac7",
-      "request": {
-        "method": "POST",
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"recipeId\": 1005,\r\n    \"title\": \"Spicy Chicken Tacos\",\r\n    \"ingredients\": [\r\n        \"Chicken Breast\",\r\n        \"Taco Shells\",\r\n        \"Lettuce\",\r\n        \"Tomato\",\r\n        \"Cheese\",\r\n        \"Salsa\",\r\n        \"Taco Seasoning\"\r\n    ],\r\n    \"instructions\": \"1. Cook the chicken with taco seasoning. 2. Shred the chicken. 3. Assemble tacos with chicken, lettuce, tomato, cheese, and salsa.\",\r\n    \"nutrition\": {\r\n        \"calories\": 450,\r\n        \"protein\": 30,\r\n        \"fat\": 20\r\n    },\r\n    \"isVegetarian\": false,\r\n    \"image\": \"https://images.pexels.com/photos/461198/pexels-photo-461198.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1\",\r\n    \"originCountry\": \"Mexico\"\r\n}\r\n",
-          "options": {
-            "raw": {
-              "language": "json"
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "testuser",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "testuser@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "confirmPassword",
+                  "value": "password123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/users/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "users",
+                "register"
+              ]
             }
-          }
+          },
+          "response": []
         },
-        "url": {
-          "raw": "http://localhost:8000/recipes/search",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "8000",
-          "path": [
-            "recipes",
-            "search"
-          ]
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "testuser@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/users/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/api/users/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "users",
+                "logout"
+              ]
+            }
+          },
+          "response": []
         }
-      }
+      ]
     },
     {
-      "name": "New Request",
-      "id": "c512eb9d-63b6-40ce-9163-7744ac648a32",
-      "request": {
-        "method": "GET",
-        "url": {
-          "raw": ""
+      "name": "Recipes",
+      "item": [
+        {
+          "name": "Get All Recipes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/recipes/list",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "recipes",
+                "list"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "recipeId",
+                  "value": "9999",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Test Recipe via Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "ingredients",
+                  "value": "Ingredient 1, Ingredient 2, Ingredient 3",
+                  "type": "text"
+                },
+                {
+                  "key": "instructions",
+                  "value": "Step 1. Do this. Step 2. Do that.",
+                  "type": "text"
+                },
+                {
+                  "key": "calories",
+                  "value": "500",
+                  "type": "text"
+                },
+                {
+                  "key": "protein",
+                  "value": "20",
+                  "type": "text"
+                },
+                {
+                  "key": "fat",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "isVegetarian",
+                  "value": "on",
+                  "type": "text",
+                  "description": "Must be 'on' if true, handled as checkbox"
+                },
+                {
+                  "key": "originCountry",
+                  "value": "Canada",
+                  "type": "text"
+                },
+                {
+                  "key": "prepTimeMinutes",
+                  "value": "30",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "value": "https://via.placeholder.com/150",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/recipes/create",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "api",
+                "recipes",
+                "create"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Recipes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Chicken",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/recipes/search",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "recipes",
+                "search"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Origins",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/recipes/origins",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "recipes",
+                "origins"
+              ]
+            }
+          },
+          "response": []
         }
-      }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/user/profile",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Username",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "newusername",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/user/profile/username",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "profile",
+                "username"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/admin/users",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "newadminuser",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "adminuser@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "admin",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/admin/users/create",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "admin",
+                "users",
+                "create"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }

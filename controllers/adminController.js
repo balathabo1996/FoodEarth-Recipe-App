@@ -10,6 +10,10 @@ exports.listUsers = async (req, res) => {
     // Get all users from the database
     const users = await User.find({}).lean();
 
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ users });
+    }
+
     // Show the page with the list of users
     res.render("admin/users", {
       title: "Manage Users",
@@ -46,7 +50,12 @@ exports.createUser = async (req, res) => {
   const { username, email, password, role } = req.body;
   try {
     // Create a new user with the information
-    await User.create({ username, email, password, role });
+    const newUser = await User.create({ username, email, password, role });
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(201).json({ message: "User has been created successfully.", user: newUser });
+    }
+
     // Go back to the list of users with a success message
     res.redirect("/admin/users?message=user_created");
   } catch (err) {
@@ -109,7 +118,12 @@ exports.updateUser = async (req, res) => {
     // Get the updated information from the form
     const { username, email, role } = req.body;
     // Update the user's information in the database
-    await User.findByIdAndUpdate(req.params.id, { username, email, role });
+    const updatedUser = await User.findByIdAndUpdate(req.params.id, { username, email, role }, { new: true });
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ message: "User has been updated successfully.", user: updatedUser });
+    }
+
     // Go back to the list of users with a success message
     res.redirect("/admin/users?message=user_updated");
   } catch (err) {
@@ -144,6 +158,11 @@ exports.deleteUser = async (req, res) => {
 
     // Delete the user from the database
     await userToDelete.deleteOne();
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ message: "User has been deleted successfully." });
+    }
+
     // Go back to the list of users with a success message
     res.redirect("/admin/users?message=user_deleted");
   } catch (err) {

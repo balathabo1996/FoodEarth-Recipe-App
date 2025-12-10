@@ -13,6 +13,7 @@ exports.renderProfilePage = (req, res) => {
     title: "My Profile",
     active: { profile: true },
     pageClass: "page-forms",
+    user: req.user
   });
 };
 
@@ -42,6 +43,11 @@ exports.updateUsername = async (req, res) => {
       user.username = username;
       // Save the updated user to the database
       await user.save();
+
+      if (req.accepts('html', 'json') === 'json') {
+        return res.json({ message: "Username updated successfully", user: { username: user.username } });
+      }
+
       // Go back to the profile page with a success message
       res.redirect("/user/profile?message=username_updated");
     } else {
@@ -53,6 +59,9 @@ exports.updateUsername = async (req, res) => {
     }
   } catch (err) {
     // If something goes wrong, show an error message
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(500).json({ message: "Server error." });
+    }
     res
       .status(500)
       .render("profile", { title: "My Profile", error_msg: "Server error." });
@@ -86,6 +95,11 @@ exports.updateEmail = async (req, res) => {
       user.email = email;
       // Save the updated user to the database
       await user.save();
+
+      if (req.accepts('html', 'json') === 'json') {
+        return res.json({ message: "Email updated successfully", user: { email: user.email } });
+      }
+
       // Go back to the profile page with a success message
       res.redirect("/user/profile?message=email_updated");
     } else {
@@ -104,6 +118,9 @@ exports.updateEmail = async (req, res) => {
       });
     }
     // If something else goes wrong, show an error message
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(500).json({ message: "Server error. Please try again." });
+    }
     res.status(500).render("profile", {
       title: "My Profile",
       error_msg: "Server error. Please try again.",
@@ -135,9 +152,14 @@ exports.updatePassword = async (req, res) => {
 
     // If the user exists and the current password is correct, update the password
     if (user && (await user.matchPassword(currentPassword))) {
-      user.password = newPassword; 
+      user.password = newPassword;
       // Save the updated user to the database
       await user.save();
+
+      if (req.accepts('html', 'json') === 'json') {
+        return res.json({ message: "Password updated successfully" });
+      }
+
       // Go back to the profile page with a success message
       res.redirect("/user/profile?message=password_updated");
     } else {
@@ -149,6 +171,9 @@ exports.updatePassword = async (req, res) => {
     }
   } catch (err) {
     // If something goes wrong, show an error message
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(500).json({ message: "Server error." });
+    }
     res
       .status(500)
       .render("profile", { title: "My Profile", error_msg: "Server error." });
