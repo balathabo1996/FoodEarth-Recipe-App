@@ -12,6 +12,24 @@ const generateToken = (id) => {
 };
 
 /**
+ * This function renders the login page.
+ */
+exports.renderLoginPage = (req, res) => {
+  res.render("login", { title: "Login", active: { login: true } });
+};
+
+/**
+ * This function renders the register page.
+ */
+exports.renderRegisterPage = (req, res) => {
+  res.render("register", {
+    title: "Register",
+    active: { register: true },
+    pageClass: "auth-page",
+  });
+};
+
+/**
  * This function creates a new user account.
  */
 exports.registerUser = async (req, res) => {

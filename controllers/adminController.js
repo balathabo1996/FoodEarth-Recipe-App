@@ -8,7 +8,17 @@ const User = require("../models/user");
 exports.listUsers = async (req, res) => {
   try {
     // Get all users from the database
-    const users = await User.find({}).lean();
+    let users = await User.find({}).lean();
+
+    // Add permission flags
+    users = users.map(user => {
+      // Admin can edit self or non-admins
+      const isAdminUser = user.role && user.role.toLowerCase() === 'admin';
+      user.canEdit = (!isAdminUser || user._id.toString() === req.user._id.toString());
+      // Admin can delete non-admins
+      user.canDelete = (!isAdminUser);
+      return user;
+    });
 
     if (req.accepts('html', 'json') === 'json') {
       return res.json({ users });
@@ -81,7 +91,7 @@ exports.renderEditUserPage = async (req, res) => {
       return res.redirect("/admin/users?error=user_not_found");
     }
     // Admins are not allowed to edit other admins' profiles
-    if (userToEdit.role === "admin") {
+    if (userToEdit.role === "admin" && userToEdit._id.toString() !== req.user._id.toString()) {
       return res.redirect("/admin/users?error=cannot_edit_admin");
     }
 
@@ -111,7 +121,7 @@ exports.updateUser = async (req, res) => {
       return res.redirect("/admin/users?error=user_not_found");
     }
     // Admins are not allowed to edit other admins' profiles
-    if (userToUpdate.role === "admin") {
+    if (userToUpdate.role === "admin" && userToUpdate._id.toString() !== req.user._id.toString()) {
       return res.redirect("/admin/users?error=cannot_edit_admin");
     }
 

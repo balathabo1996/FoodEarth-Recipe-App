@@ -1,36 +1,35 @@
 {
   "info": {
     "_postman_id": "89ad4367-4fb6-4ce7-a0a9-57a5f94ffca5",
-    "name": "FoodEarth",
-    "description": "Comprehensive Postman collection for FoodEarth application.\n\nIncludes folders for:\n- Auth (Login, Register)\n- Recipes (CRUD operations)\n- User (Profile updates)\n- Admin (User management)\n\nNote: This API expects `x-www-form-urlencoded` data.\n\n**IMPORTANT**: All requests include `Accept: application/json` header to receive JSON responses instead of HTML.",
+    "name": "FoodEarth API",
+    "description": "Comprehensive Postman collection for FoodEarth application.\n\n**Note**: All requests act as a JSON client by sending `Accept: application/json` header.\n\n### Authentication\nThe API uses Cookie-based JWT authentication. You must **Login** first to access protected routes. Postman should automatically handle cookies.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Auth",
+      "name": "1. Authentication",
       "item": [
         {
-          "name": "Register",
+          "name": "Register User",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "username",
-                  "value": "testuser",
+                  "key": "name",
+                  "value": "Test User",
                   "type": "text"
                 },
                 {
                   "key": "email",
-                  "value": "testuser@example.com",
+                  "value": "test@example.com",
                   "type": "text"
                 },
                 {
@@ -58,18 +57,16 @@
                 "register"
               ]
             }
-          },
-          "response": []
+          }
         },
         {
-          "name": "Login",
+          "name": "Login User",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "body": {
@@ -77,7 +74,7 @@
               "urlencoded": [
                 {
                   "key": "email",
-                  "value": "testuser@example.com",
+                  "value": "test@example.com",
                   "type": "text"
                 },
                 {
@@ -100,8 +97,7 @@
                 "login"
               ]
             }
-          },
-          "response": []
+          }
         },
         {
           "name": "Logout",
@@ -110,8 +106,7 @@
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
@@ -127,23 +122,320 @@
                 "logout"
               ]
             }
-          },
-          "response": []
+          }
         }
       ]
     },
     {
-      "name": "Recipes",
+      "name": "2. User Profile",
       "item": [
         {
-          "name": "Get All Recipes",
+          "name": "Get Profile",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/user/profile",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Name",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Updated Name",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/user/profile/name",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "profile",
+                "name"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "newemail@example.com",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/user/profile/email",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "profile",
+                "email"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "currentPassword",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "newPassword",
+                  "value": "newpassword123",
+                  "type": "text"
+                },
+                {
+                  "key": "confirmNewPassword",
+                  "value": "newpassword123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/user/profile/password",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "profile",
+                "password"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/user/favorites",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "favorites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toggle Favorite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/user/favorites/:recipeId",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "favorites",
+                ":recipeId"
+              ],
+              "variable": [
+                {
+                  "key": "recipeId",
+                  "value": "REPLACE_WITH_RECIPE_ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Meal Plan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/user/planner",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "planner"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add to Meal Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "day",
+                  "value": "Monday",
+                  "type": "text"
+                },
+                {
+                  "key": "mealType",
+                  "value": "Dinner",
+                  "type": "text"
+                },
+                {
+                  "key": "recipeId",
+                  "value": "REPLACE_WITH_RECIPE_ID",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/user/planner",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "planner"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove from Meal Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/user/planner/remove/:itemId",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "user",
+                "planner",
+                "remove",
+                ":itemId"
+              ],
+              "variable": [
+                {
+                  "key": "itemId",
+                  "value": "REPLACE_WITH_PLAN_ITEM_ID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Recipes",
+      "item": [
+        {
+          "name": "List All Recipes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
               }
             ],
             "url": {
@@ -158,18 +450,135 @@
                 "list"
               ]
             }
-          },
-          "response": []
+          }
         },
         {
-          "name": "Create Recipe",
+          "name": "Search Recipes (GET Page)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/recipes/search",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "recipes",
+                "search"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Recipes (POST)",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Chicken",
+                  "type": "text"
+                },
+                {
+                  "key": "isVegetarian",
+                  "value": "on",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8000/recipes/search",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "recipes",
+                "search"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Origins",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/recipes/origins",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "recipes",
+                "origins"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List by Origin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8000/recipes/origin/:country",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8000",
+              "path": [
+                "recipes",
+                "origin",
+                ":country"
+              ],
+              "variable": [
+                {
+                  "key": "country",
+                  "value": "Italy"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Recipe (API)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
               }
             ],
             "body": {
@@ -177,63 +586,37 @@
               "urlencoded": [
                 {
                   "key": "recipeId",
-                  "value": "9999",
+                  "value": "1001",
                   "type": "text"
                 },
                 {
                   "key": "title",
-                  "value": "Test Recipe via Postman",
+                  "value": "New Delicious Recipe",
                   "type": "text"
                 },
                 {
                   "key": "ingredients",
-                  "value": "Ingredient 1, Ingredient 2, Ingredient 3",
+                  "value": "Salt, Pepper, Love",
                   "type": "text"
                 },
                 {
                   "key": "instructions",
-                  "value": "Step 1. Do this. Step 2. Do that.",
+                  "value": "Mix everything.",
                   "type": "text"
-                },
-                {
-                  "key": "calories",
-                  "value": "500",
-                  "type": "text"
-                },
-                {
-                  "key": "protein",
-                  "value": "20",
-                  "type": "text"
-                },
-                {
-                  "key": "fat",
-                  "value": "15",
-                  "type": "text"
-                },
-                {
-                  "key": "isVegetarian",
-                  "value": "on",
-                  "type": "text",
-                  "description": "Must be 'on' if true, handled as checkbox"
                 },
                 {
                   "key": "originCountry",
-                  "value": "Canada",
+                  "value": "Italy",
                   "type": "text"
                 },
                 {
                   "key": "prepTimeMinutes",
-                  "value": "30",
+                  "value": "45",
                   "type": "text"
                 },
                 {
                   "key": "rating",
                   "value": "5",
-                  "type": "text"
-                },
-                {
-                  "key": "image",
-                  "value": "https://via.placeholder.com/150",
                   "type": "text"
                 }
               ]
@@ -251,32 +634,20 @@
                 "create"
               ]
             }
-          },
-          "response": []
+          }
         },
         {
-          "name": "Search Recipes",
+          "name": "View Recipe Details",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "urlencoded",
-              "urlencoded": [
-                {
-                  "key": "name",
-                  "value": "Chicken",
-                  "type": "text"
-                }
-              ]
-            },
             "url": {
-              "raw": "http://localhost:8000/recipes/search",
+              "raw": "http://localhost:8000/recipes/view/:id",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -284,25 +655,40 @@
               "port": "8000",
               "path": [
                 "recipes",
-                "search"
+                "view",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "REPLACE_WITH_RECIPE_ID"
+                }
               ]
             }
-          },
-          "response": []
+          }
         },
         {
-          "name": "Get Origins",
+          "name": "Edit Recipe (POST)",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "title",
+                  "value": "Updated Title",
+                  "type": "text"
+                }
+              ]
+            },
             "url": {
-              "raw": "http://localhost:8000/recipes/origins",
+              "raw": "http://localhost:8000/recipes/edit/:id",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -310,162 +696,344 @@
               "port": "8000",
               "path": [
                 "recipes",
-                "origins"
+                "edit",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "REPLACE_WITH_RECIPE_ID"
+                }
               ]
             }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "User",
-      "item": [
+          }
+        },
         {
-          "name": "Get Profile",
+          "name": "Delete Recipe",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "http://localhost:8000/user/profile",
+              "raw": "http://localhost:8000/recipes/delete/:id",
               "protocol": "http",
               "host": [
                 "localhost"
               ],
               "port": "8000",
               "path": [
-                "user",
-                "profile"
+                "recipes",
+                "delete",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "REPLACE_WITH_RECIPE_ID"
+                }
               ]
             }
-          },
-          "response": []
-        },
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reviews",
+      "item": [
         {
-          "name": "Update Username",
+          "name": "Add Review",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+                "value": "application/json"
               }
             ],
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
                 {
-                  "key": "username",
-                  "value": "newusername",
+                  "key": "rating",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "comment",
+                  "value": "Amazing recipe!",
                   "type": "text"
                 }
               ]
             },
             "url": {
-              "raw": "http://localhost:8000/user/profile/username",
+              "raw": "http://localhost:8000/reviews/:recipeId",
               "protocol": "http",
               "host": [
                 "localhost"
               ],
               "port": "8000",
               "path": [
-                "user",
-                "profile",
-                "username"
+                "reviews",
+                ":recipeId"
+              ],
+              "variable": [
+                {
+                  "key": "recipeId",
+                  "value": "REPLACE_WITH_RECIPE_ID"
+                }
               ]
             }
-          },
-          "response": []
+          }
         }
       ]
     },
     {
-      "name": "Admin",
+      "name": "5. Admin",
       "item": [
         {
-          "name": "List Users",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
+          "name": "User Management",
+          "item": [
+            {
+              "name": "List All Users",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8000/admin/users",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "admin",
+                    "users"
+                  ]
+                }
               }
-            ],
-            "url": {
-              "raw": "http://localhost:8000/admin/users",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8000",
-              "path": [
-                "admin",
-                "users"
-              ]
+            },
+            {
+              "name": "Create User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "name",
+                      "value": "New Admin User",
+                      "type": "text"
+                    },
+                    {
+                      "key": "email",
+                      "value": "admin@example.com",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "password123",
+                      "type": "text"
+                    },
+                    {
+                      "key": "role",
+                      "value": "admin",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8000/admin/users/create",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "admin",
+                    "users",
+                    "create"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Edit User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "name",
+                      "value": "Updated User Name",
+                      "type": "text"
+                    },
+                    {
+                      "key": "email",
+                      "value": "updated@example.com",
+                      "type": "text"
+                    },
+                    {
+                      "key": "role",
+                      "value": "user",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8000/admin/users/edit/:id",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "admin",
+                    "users",
+                    "edit",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "REPLACE_WITH_USER_ID"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete User",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8000/admin/users/delete/:id",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "admin",
+                    "users",
+                    "delete",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "REPLACE_WITH_USER_ID"
+                    }
+                  ]
+                }
+              }
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "Create User",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "urlencoded",
-              "urlencoded": [
-                {
-                  "key": "username",
-                  "value": "newadminuser",
-                  "type": "text"
+          "name": "Recipe Management",
+          "description": "Admins can use these same endpoints to edit/delete ANY recipe.",
+          "item": [
+            {
+              "name": "Edit Recipe (Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "title",
+                      "value": "Updated Title by Admin",
+                      "type": "text"
+                    }
+                  ]
                 },
-                {
-                  "key": "email",
-                  "value": "adminuser@example.com",
-                  "type": "text"
-                },
-                {
-                  "key": "password",
-                  "value": "password123",
-                  "type": "text"
-                },
-                {
-                  "key": "role",
-                  "value": "admin",
-                  "type": "text"
+                "url": {
+                  "raw": "http://localhost:8000/recipes/edit/:id",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "recipes",
+                    "edit",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "REPLACE_WITH_RECIPE_ID"
+                    }
+                  ]
                 }
-              ]
+              }
             },
-            "url": {
-              "raw": "http://localhost:8000/admin/users/create",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8000",
-              "path": [
-                "admin",
-                "users",
-                "create"
-              ]
+            {
+              "name": "Delete Recipe (Admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8000/recipes/delete/:id",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8000",
+                  "path": [
+                    "recipes",
+                    "delete",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "REPLACE_WITH_RECIPE_ID"
+                    }
+                  ]
+                }
+              }
             }
-          },
-          "response": []
+          ]
         }
       ]
     }

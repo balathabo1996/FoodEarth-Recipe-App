@@ -86,28 +86,35 @@ const gracefulShutdown = async () => {
 process.on("SIGINT", gracefulShutdown);
 process.on("SIGTERM", gracefulShutdown);
 
-// This middleware makes the user's information available to all views
+// --- Global Authentication Middleware ---
+// This middleware runs for EVERY request.
+// It checks if a valid JWT token exists in the "token" cookie.
+// If valid, it decodes the user ID, fetches the user from MongoDB,
+// and attaches the user object to 'req.user' (for controllers) and 'res.locals.user' (for views).
 app.use(async (req, res, next) => {
-  // If there is a token in the cookies
+  // 1. Check for token in cookies
   if (req.cookies.token) {
     try {
-      // Verify the token
+      // 2. Verify and Decode the token
       const decoded = require("jsonwebtoken").verify(
         req.cookies.token,
         process.env.JWT_SECRET
       );
-      // Get the user from the database
+      // 3. Fetch User from Database (excluding password)
       const User = require("./models/user");
-      // Make the user object available in the templates
       const user = await User.findById(decoded.id).select("-password").lean();
+
+      // 4. Attach User to Request & Response
+      // 'res.locals' makes 'user' available in Handlebars templates automatically
       res.locals.user = user;
+      // 'req.user' makes 'user' available in our Controllers
       req.user = user;
     } catch (error) {
-      // If the token is invalid, set the user to null
+      // Token invalid or expired - treat as guest
       res.locals.user = null;
     }
   }
-  // Continue to the next middleware
+  // 5. Proceed to the next middleware or route handler
   next();
 });
 
@@ -161,23 +168,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// Use the recipe controller for the home route
-const recipeController = require("./controllers/recipeController");
-app.get("/", recipeController.renderHomePage);
-
-// Show the login page
-app.get("/login", (req, res) => {
-  res.render("login", { title: "Login", active: { login: true } });
-});
-
-// Show the register page
-app.get("/register", (req, res) => {
-  res.render("register", {
-    title: "Register",
-    active: { register: true },
-    pageClass: "auth-page",
-  });
-});
+// Use the index routes (Home, Login, Register)
+const indexRoutes = require("./routes/indexRoutes");
+app.use("/", indexRoutes);
 
 // Use the authentication routes
 app.use("/api/users", authRoutes);

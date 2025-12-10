@@ -108,6 +108,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 modalTitle.textContent = doc.querySelector('h2').textContent;
                 modalBody.innerHTML = doc.querySelector('.card').outerHTML;
 
+                // Re-initialize star rating logic for dynamic content
+                if (typeof initStarRating === 'function') {
+                    initStarRating();
+                }
+
             } catch (error) {
                 modalTitle.textContent = 'Error';
                 modalBody.innerHTML = `<p class="text-danger">${error.message}</p>`;
@@ -115,28 +120,32 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Handle Favorite Button Click (AJAX)
+    // --- Favorites Functionality (AJAX) ---
+    // Listens for clicks on any element with class '.btn-favorite'
+    // Uses Event Delegation (document.body) to handle dynamically added elements (like in search results)
     document.body.addEventListener('click', async (e) => {
         const btn = e.target.closest('.btn-favorite');
         if (!btn) return;
 
-        e.preventDefault();
+        e.preventDefault(); // Prevent default form submission or link follow
         const recipeId = btn.getAttribute('data-id');
         const icon = btn.querySelector('i');
 
         try {
+            // 1. Send asynchronous POST request to toggle favorite
             const response = await fetch(`/user/favorites/${recipeId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json'
+                    'Accept': 'application/json' // Tell server we want JSON back
                 }
             });
 
             if (response.ok) {
+                // 2. Parse the JSON response
                 const data = await response.json();
 
-                // Toggle visual state based on server response or local toggle
+                // 3. Update UI instantly based on server response
                 if (data.isFavorite) {
                     btn.classList.remove('btn-light', 'btn-outline-danger');
                     btn.classList.add('btn-danger');
@@ -152,15 +161,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         icon.classList.add('bi-heart');
                     }
 
-                    // If on favorites page, remove the card
+                    // Special Case: Remove card if on Favorites page
                     if (document.querySelector('.page-favorites') || location.pathname.includes('/favorites')) {
                         const cardCol = btn.closest('.col');
                         if (cardCol) cardCol.remove();
-                        // Check if empty
+                        // Reload if list is empty to show "Empty State" message
                         if (document.querySelectorAll('.recipe-card').length === 0) location.reload();
                     }
                 }
             } else {
+                // Handle Errors (e.g., Not Authorized -> Redirect to Login)
                 if (response.status === 401 || response.status === 404) {
                     window.location.href = '/login';
                 }
@@ -169,4 +179,75 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Error toggling favorite:', err);
         }
     });
+    // --- Star Rating Logic ---
+    function initStarRating() {
+        const container = document.querySelector('.modal.show .star-rating') || document.querySelector('.star-rating');
+        if (!container) return;
+
+        const stars = container.querySelectorAll('.star-icon');
+        const ratingInput = container.querySelector('input[name="rating"]');
+        const ratingText = container.querySelector('#ratingText'); // ID might be duplicated in modal, be careful
+
+        // Scope queries to the container to handle potential duplicates (one on page, one in modal)
+
+        const ratingLabels = {
+            1: 'Poor',
+            2: 'Fair',
+            3: 'Good',
+            4: 'Very Good',
+            5: 'Excellent'
+        };
+
+        if (stars.length > 0) {
+            stars.forEach(star => {
+                // Clone to remove old listeners
+                const newStar = star.cloneNode(true);
+                star.parentNode.replaceChild(newStar, star);
+            });
+
+            // Re-select after cloning
+            const newStars = container.querySelectorAll('.star-icon');
+
+            newStars.forEach(star => {
+                star.addEventListener('mouseover', () => {
+                    const value = parseInt(star.getAttribute('data-value'));
+                    highlightStars(value, newStars);
+                });
+
+                star.addEventListener('mouseout', () => {
+                    const currentValue = parseInt(ratingInput.value) || 0;
+                    highlightStars(currentValue, newStars);
+                });
+
+                star.addEventListener('click', () => {
+                    const value = parseInt(star.getAttribute('data-value'));
+                    ratingInput.value = value;
+                    if (ratingText) {
+                        ratingText.textContent = ratingLabels[value];
+                        ratingText.classList.remove('text-muted');
+                        ratingText.classList.add('text-warning');
+                    }
+                    highlightStars(value, newStars);
+                });
+            });
+        }
+    }
+
+    function highlightStars(value, starsNodeList) {
+        starsNodeList.forEach(s => {
+            const starValue = parseInt(s.getAttribute('data-value'));
+            if (starValue <= value) {
+                s.classList.remove('bi-star');
+                s.classList.add('bi-star-fill');
+                s.style.color = '#ffd700';
+            } else {
+                s.classList.remove('bi-star-fill');
+                s.classList.add('bi-star');
+                s.style.color = '#ccc';
+            }
+        });
+    }
+
+    // Initialize on page load
+    initStarRating();
 });

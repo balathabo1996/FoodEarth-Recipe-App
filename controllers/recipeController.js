@@ -460,8 +460,9 @@ exports.renderEditPage = async (req, res, next) => {
     }
 
     // Check if user is admin or owner
-    const isOwner = recipe.user.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === 'admin';
+    const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
+    // Case-insensitive check for admin role to handle potential data inconsistencies
+    const isAdmin = req.user.role && req.user.role.toLowerCase() === 'admin';
 
     if (!isOwner && !isAdmin) {
       return res.redirect("/recipes/list?error=not_authorized");
@@ -495,8 +496,9 @@ exports.updateRecipe = async (req, res, next) => {
     }
 
     // Check if user is admin or owner
-    const isOwner = recipe.user.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === 'admin';
+    const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
+    // Case-insensitive check for admin role to handle potential data inconsistencies
+    const isAdmin = req.user.role && req.user.role.toLowerCase() === 'admin';
 
     if (!isOwner && !isAdmin) {
       return res.redirect("/recipes/list?error=not_authorized");
@@ -571,8 +573,9 @@ exports.deleteRecipe = async (req, res, next) => {
     }
 
     // Check if user is admin or owner
-    const isOwner = recipe.user.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === 'admin';
+    const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
+    // Case-insensitive check for admin role to handle potential data inconsistencies
+    const isAdmin = req.user.role && req.user.role.toLowerCase() === 'admin';
 
     if (!isOwner && !isAdmin) {
       return res.redirect("/recipes/list?error=not_authorized");
