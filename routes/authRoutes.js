@@ -18,8 +18,8 @@ const router = express.Router();
 router.post(
   "/register",
   [
-    // Check if the username is not empty
-    body("username", "Username is required").notEmpty().trim(),
+    // Check if the name is not empty
+    body("name", "Name is required").notEmpty().trim(),
     // Check if the email is a valid email address
     body("email", "Please enter a valid email address")
       .isEmail()

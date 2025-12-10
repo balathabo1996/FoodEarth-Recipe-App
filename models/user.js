@@ -6,8 +6,8 @@ const bcrypt = require("bcryptjs");
 // This is the schema for a user
 const userSchema = new mongoose.Schema(
   {
-    // The user's username
-    username: { type: String, required: true, unique: true },
+    // The user's name (can be duplicate)
+    name: { type: String, required: true },
     // The user's email address
     email: {
       type: String,

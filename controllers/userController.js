@@ -18,45 +18,39 @@ exports.renderProfilePage = (req, res) => {
 };
 
 /**
- * This function updates the user's username.
- * It is a private page, so the user must be logged in to do this.
+ * This function updates the user's name.
  */
-exports.updateUsername = async (req, res) => {
+exports.updateName = async (req, res) => {
   // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
-  // If there are errors, show the profile page again with an error message
   if (!errors.isEmpty()) {
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(400).json({ message: errors.array()[0].msg });
+    }
     return res.status(400).render("profile", {
       title: "My Profile",
       error_msg: errors.array()[0].msg,
+      user: req.user,
+      active: { profile: true },
     });
   }
 
-  // Get the new username from the form
-  const { username } = req.body;
-
   try {
-    // Find the user in the database
+    // Get the user from the database
     const user = await User.findById(req.user._id);
-    // If the user exists, update their username
-    if (user) {
-      user.username = username;
-      // Save the updated user to the database
-      await user.save();
 
-      if (req.accepts('html', 'json') === 'json') {
-        return res.json({ message: "Username updated successfully", user: { username: user.username } });
-      }
+    // Update the user's name
+    user.name = req.body.name;
 
-      // Go back to the profile page with a success message
-      res.redirect("/user/profile?message=username_updated");
-    } else {
-      // If the user doesn't exist, show an error message
-      res.status(404).render("profile", {
-        title: "My Profile",
-        error_msg: "User not found.",
-      });
+    // Save the user to the database
+    await user.save();
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ message: "Your name has been updated successfully", user: { name: user.name } });
     }
+
+    // Show the profile page with a success message
+    res.redirect("/user/profile?message=username_updated");
   } catch (err) {
     // If something goes wrong, show an error message
     if (req.accepts('html', 'json') === 'json') {
@@ -196,7 +190,7 @@ exports.toggleFavorite = async (req, res) => {
     }
 
     // Check if the recipe is already in favorites
-    const index = user.favorites.indexOf(recipeId);
+    const index = user.favorites.findIndex(id => id.toString() === recipeId);
     if (index === -1) {
       // Not in favorites, add it
       user.favorites.push(recipeId);
@@ -205,10 +199,15 @@ exports.toggleFavorite = async (req, res) => {
       user.favorites.splice(index, 1);
     }
 
+    // Self-healing: Ensure name exists (for legacy users)
+    if (!user.name) {
+      user.name = user.email ? user.email.split('@')[0] : 'User';
+    }
+
     await user.save();
 
     if (req.accepts('html', 'json') === 'json') {
-      const isFavorite = user.favorites.includes(recipeId);
+      const isFavorite = user.favorites.some(id => id.toString() === recipeId);
       return res.json({
         message: isFavorite ? "Added to favorites" : "Removed from favorites",
         isFavorite

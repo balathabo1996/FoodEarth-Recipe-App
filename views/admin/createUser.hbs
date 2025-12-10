@@ -11,13 +11,13 @@
           <!-- This is the form for creating a new user. -->
           <form action="/admin/users/create" method="POST" autocomplete="off">
             <div class="mb-3">
-              <label for="username" class="form-label">Username</label>
+              <label for="name" class="form-label">Name</label>
               <input
                 type="text"
                 class="form-control"
-                id="username"
-                name="username"
-                value="{{formData.username}}"
+                id="name"
+                name="name"
+                value="{{formData.name}}"
                 autocomplete="off"
                 required
               />

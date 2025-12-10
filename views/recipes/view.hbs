@@ -2,12 +2,10 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h2>{{recipe.title}}</h2>
   {{#if user}}
-  <form action="/user/favorites/{{recipe._id}}" method="POST" style="display:inline;">
-    <button type="submit" class="btn {{#if isFavorite}}btn-danger{{else}}btn-outline-danger{{/if}}">
-      <i class="bi {{#if isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}}"></i>
-      {{#if isFavorite}}Saved{{else}}Save{{/if}}
-    </button>
-  </form>
+  <button type="button" class="btn {{#if isFavorite}}btn-danger{{else}}btn-outline-danger{{/if}} btn-favorite" data-id="{{recipe._id}}">
+    <i class="bi {{#if isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}}"></i>
+    {{#if isFavorite}}Saved{{else}}Save{{/if}}
+  </button>
   {{/if}}
 </div>
 
@@ -80,7 +78,7 @@
 
     <!-- Reviews Section -->
     <div class="mt-5 pt-3 border-top">
-      <h3>Reviews & Feedback</h3>
+      <h2>Reviews</h2>
 
       <!-- Display success/error messages for reviews -->
       {{#if success_msg}}
@@ -90,6 +88,19 @@
       <div class="alert alert-danger">{{error_msg}}</div>
       {{/if}}
 
+      <!-- Action Buttons (Edit/Delete) -->
+      {{#if canEdit}}
+        <div class="mt-4">
+          <a href="/recipes/edit/{{recipe._id}}" class="btn btn-primary me-2">Edit Recipe</a>
+          <form action="/recipes/delete/{{recipe._id}}" method="POST" class="d-inline">
+            <button
+              type="submit"
+              class="btn btn-danger"
+              onclick="return confirm('Are you sure you want to delete this recipe?')"
+            >Delete Recipe</button>
+          </form>
+        </div>
+      {{/if}}
       <!-- Review Form -->
       {{#if user}}
       <div class="card mb-4">
@@ -126,10 +137,10 @@
       <div class="reviews-list">
         {{#if reviews.length}}
         {{#each reviews}}
-        <div class="card mb-3">
+        <div class="card mb-3 review-card">
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="card-subtitle text-muted">{{this.user.username}}</h6>
+              <h6 class="card-subtitle">{{this.user.name}}</h6>
               <span class="badge bg-primary">{{this.rating}} / 5</span>
             </div>
             <p class="card-text">{{this.comment}}</p>

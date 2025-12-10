@@ -47,5 +47,28 @@ const admin = (req, res, next) => {
   }
 };
 
+// This function checks if a user is logged in but doesn't enforce it (for public pages)
+const checkUser = async (req, res, next) => {
+  if (req.user) return next(); // Already set by global middleware
+  let token;
+  if (req.cookies.token) {
+    try {
+      token = req.cookies.token;
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = await User.findById(decoded.id).select("-password");
+      // Make user available to views
+      res.locals.user = req.user;
+    } catch (error) {
+      // If token is invalid, just continue without user
+      req.user = null;
+      res.locals.user = null;
+    }
+  } else {
+    req.user = null;
+    res.locals.user = null;
+  }
+  next();
+};
+
 // Export the functions to be used in other files
-module.exports = { protect, admin };
+module.exports = { protect, admin, checkUser };

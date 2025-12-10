@@ -39,6 +39,14 @@ exports.allRecipes = async (req, res, next) => {
       .limit(perPage)
       .lean();
 
+    // Fetch user if logged in (use existing if available)
+    let user = req.user;
+    if (!user && req.cookies && req.cookies.token) {
+      // Fallback if not set by middleware (though it should be)
+      const User = require("../models/user");
+      // Verify token logic omitted for brevity, assuming middleware handled it or we treat as guest
+    }
+
     // Loop through each recipe and find a random review
     for (const recipe of recipes) {
       // Get one random review for this recipe
@@ -51,17 +59,23 @@ exports.allRecipes = async (req, res, next) => {
       if (randomReview.length > 0) {
         // We need to populate the user manually since aggregate returns raw objects
         const User = require("../models/user");
-        const user = await User.findById(randomReview[0].user).select("username").lean();
-        randomReview[0].user = user;
+        const reviewUser = await User.findById(randomReview[0].user).select("username").lean();
+        randomReview[0].user = reviewUser;
         recipe.randomReview = randomReview[0];
       }
 
-      // Check if user has favorited this recipe
-      if (req.user) {
-        const User = require("../models/user");
-        const user = await User.findById(req.user._id);
-        if (user && user.favorites.includes(recipe._id)) {
+      // Check favorites and permissions if user is logged in
+      if (user && user.favorites) {
+        // Check favorite
+        if (user.favorites.some(id => id.toString() === recipe._id.toString())) {
           recipe.isFavorite = true;
+        }
+
+        // Check permission (Owner or Admin)
+        const isOwner = recipe.user && recipe.user.toString() === user._id.toString();
+        const isAdmin = user.role === 'admin';
+        if (isOwner || isAdmin) {
+          recipe.canEdit = true;
         }
       }
     }
@@ -104,14 +118,26 @@ exports.allRecipes = async (req, res, next) => {
 /**
  * This function shows the search page.
  */
-exports.renderSearchPage = (req, res) => {
-  // Show the search page
-  res.render("recipes/search", {
-    title: "Search Recipe",
-    result: null,
-    active: { search: true },
-    pageClass: "page-search",
-  });
+exports.renderSearchPage = async (req, res) => {
+  try {
+    // Get distinct countries for the dropdown
+    const origins = await Recipe.distinct("originCountry").sort();
+
+    // Show the search page
+    res.render("recipes/search", {
+      title: "Search Recipe",
+      result: null,
+      origins, // Pass origins to the view
+      active: { search: true },
+      pageClass: "page-search",
+    });
+  } catch (err) {
+    res.render("recipes/search", {
+      title: "Search Recipe",
+      error: "Error loading search page.",
+      active: { search: true },
+    });
+  }
 };
 
 /**
@@ -152,13 +178,21 @@ exports.showByOrigin = async (req, res, next) => {
   const recipes = await Recipe.find({ originCountry: country }).lean();
 
   // Check favorites
+  // Check favorites and permissions
   if (req.user) {
     const User = require("../models/user");
     const user = await User.findById(req.user._id);
     if (user) {
       recipes.forEach(recipe => {
-        if (user.favorites.includes(recipe._id)) {
+        if (user.favorites.some(id => id.toString() === recipe._id.toString())) {
           recipe.isFavorite = true;
+        }
+
+        // Authorization check
+        const isOwner = recipe.user.toString() === req.user._id.toString();
+        const isAdmin = req.user.role === 'admin';
+        if (isOwner || isAdmin) {
+          recipe.canEdit = true;
         }
       });
     }
@@ -177,7 +211,7 @@ exports.showByOrigin = async (req, res, next) => {
 exports.searchByName = async (req, res) => {
   // Get the name to search for from the form
   const query = req.body.name || "";
-  const { maxTime, maxCalories, isVegetarian } = req.body;
+  const { maxTime, maxCalories, isVegetarian, originCountry } = req.body;
 
   try {
     const searchCriteria = {};
@@ -200,21 +234,34 @@ exports.searchByName = async (req, res) => {
       searchCriteria.isVegetarian = true;
     }
 
+    if (originCountry) {
+      searchCriteria.originCountry = originCountry;
+    }
+
     // Find all the recipes that match the criteria
     const results = await Recipe.find(searchCriteria).lean();
 
-    // Check favorites
+    // Check favorites and permissions
     if (req.user) {
-      const User = require("../models/user");
-      const user = await User.findById(req.user._id);
-      if (user) {
+      const user = req.user; // Use global user object
+      if (user && user.favorites) {
         results.forEach(recipe => {
-          if (user.favorites.includes(recipe._id)) {
+          if (user.favorites.some(id => id.toString() === recipe._id.toString())) {
             recipe.isFavorite = true;
+          }
+
+          // Authorization check
+          const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
+          const isAdmin = req.user.role === 'admin';
+          if (isOwner || isAdmin) {
+            recipe.canEdit = true;
           }
         });
       }
     }
+
+    // Get distinct countries again for the dropdown (so it persists after search)
+    const origins = await Recipe.distinct("originCountry").sort();
 
     // Show the search results
     if (req.accepts('html', 'json') === 'json') {
@@ -226,10 +273,12 @@ exports.searchByName = async (req, res) => {
       result: results,
       searched: true,
       searchQuery: query,
+      origins, // Pass origins back
       filters: {
         maxTime,
         maxCalories,
-        isVegetarian: isVegetarian === "on"
+        isVegetarian: isVegetarian === "on",
+        originCountry
       },
       active: { search: true },
       pageClass: "page-search",
@@ -366,11 +415,19 @@ exports.viewRecipe = async (req, res, next) => {
 
     // Check if the user has favorited this recipe
     let isFavorite = false;
+    let canEdit = false;
     if (req.user) {
       const User = require("../models/user");
       const user = await User.findById(req.user._id);
-      if (user && user.favorites.includes(recipe._id)) {
+      if (user && user.favorites.some(id => id.toString() === recipe._id.toString())) {
         isFavorite = true;
+      }
+
+      // Authorization check
+      const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
+      const isAdmin = req.user.role === 'admin';
+      if (isOwner || isAdmin) {
+        canEdit = true;
       }
     }
 
@@ -402,8 +459,11 @@ exports.renderEditPage = async (req, res, next) => {
       return res.redirect("/recipes/list");
     }
 
-    // If the user is not an admin, they are not allowed to edit the recipe
-    if (req.user.role !== "admin") {
+    // Check if user is admin or owner
+    const isOwner = recipe.user.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isOwner && !isAdmin) {
       return res.redirect("/recipes/list?error=not_authorized");
     }
 
@@ -434,8 +494,11 @@ exports.updateRecipe = async (req, res, next) => {
       return res.status(404).send("Recipe not found");
     }
 
-    // If the user is not an admin, they are not allowed to update the recipe
-    if (req.user.role !== "admin") {
+    // Check if user is admin or owner
+    const isOwner = recipe.user.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isOwner && !isAdmin) {
       return res.redirect("/recipes/list?error=not_authorized");
     }
 
@@ -507,10 +570,14 @@ exports.deleteRecipe = async (req, res, next) => {
       return res.status(404).send("Recipe not found");
     }
 
-    // If the user is not an admin, they are not allowed to delete the recipe
-    if (req.user.role !== "admin") {
+    // Check if user is admin or owner
+    const isOwner = recipe.user.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isOwner && !isAdmin) {
       return res.redirect("/recipes/list?error=not_authorized");
     }
+
     // Delete the recipe
     await recipe.deleteOne();
 

@@ -8,23 +8,17 @@
           <h2>Register</h2>
         </div>
         <div class="card-body">
-          {{#if error_msg}}
-            <!-- This section displays an error message if there is one. -->
-            <div class="alert alert-danger" role="alert">
-              {{error_msg}}
-            </div>
-          {{/if}}
 
           <!-- This is the registration form. -->
           <form action="/api/users/register" method="POST">
             <div class="mb-3">
-              <label for="username" class="form-label">Username</label>
+              <label for="name" class="form-label">Name</label>
               <input
                 type="text"
                 class="form-control"
-                id="username"
-                name="username"
-                value="{{username}}"
+                id="name"
+                name="name"
+                value="{{name}}"
                 required
               />
             </div>

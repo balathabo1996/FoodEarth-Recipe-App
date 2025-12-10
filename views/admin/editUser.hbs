@@ -5,14 +5,14 @@
       <!-- This is the card that contains the edit user form. -->
       <div class="card">
         <div class="card-header">
-          <h2>Edit User: {{userToEdit.username}}</h2>
+          <h2>Edit User: {{userToEdit.name}}</h2>
         </div>
         <div class="card-body">
           <!-- This is the form for editing a user. -->
           <form action="/admin/users/edit/{{userToEdit._id}}" method="POST">
             <div class="mb-3">
-              <label for="username" class="form-label">Username</label>
-              <input type="text" class="form-control" id="username" name="username" value="{{userToEdit.username}}" required>
+              <label for="name" class="form-label">Name</label>
+              <input type="text" class="form-control" id="name" name="name" value="{{userToEdit.name}}" required>
             </div>
             <div class="mb-3">
               <label for="email" class="form-label">Email Address</label>

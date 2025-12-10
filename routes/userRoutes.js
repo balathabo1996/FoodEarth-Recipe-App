@@ -7,7 +7,7 @@ const { body } = require("express-validator");
 // Import the user controller to handle the logic for the user routes
 const {
   renderProfilePage,
-  updateUsername,
+  updateName,
   updateEmail,
   updatePassword,
   toggleFavorite,
@@ -22,13 +22,13 @@ const { protect } = require("../middleware/authMiddleware");
 // This route shows the user's profile page
 router.get("/profile", protect, renderProfilePage);
 
-// This route handles the updating of the user's username
+// This route handles the updating of the user's name
 router.post(
-  "/profile/username",
+  "/profile/name",
   protect,
-  // Check if the username is not empty
-  [body("username", "Username is required").notEmpty().trim()],
-  updateUsername
+  // Check if the name is not empty
+  [body("name", "Name is required").notEmpty().trim()],
+  updateName
 );
 
 // This route handles the updating of the user's email

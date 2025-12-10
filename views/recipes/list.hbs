@@ -6,7 +6,7 @@
   <button class="btn btn-outline-light filter-btn active" data-filter="all">All</button>
   <button class="btn btn-outline-light filter-btn" data-filter="veg">Vegetarian</button>
   <button class="btn btn-outline-light filter-btn" data-filter="non-veg">Non-Vegetarian</button>
-  <a href="/recipes/search" class="btn btn-primary ms-2"><i class="bi bi-sliders"></i> Advanced Filters</a>
+
 </div>
 
 <!-- Grid of recipe cards -->
@@ -22,14 +22,12 @@
       </a>
       <!-- Favorite Button -->
       {{#if ../user}}
-      <form action="/user/favorites/{{this._id}}" method="POST" class="position-absolute top-0 end-0 m-2">
-        <button type="submit"
-          class="btn btn-sm {{#if this.isFavorite}}btn-danger{{else}}btn-light{{/if}} rounded-circle shadow-sm"
-          style="width: 35px; height: 35px; padding: 0;">
-          <i
-            class="bi {{#if this.isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}} d-flex justify-content-center align-items-center h-100"></i>
-        </button>
-      </form>
+      <button type="button"
+        class="btn btn-sm {{#if this.isFavorite}}btn-danger{{else}}btn-light{{/if}} rounded-circle shadow-sm position-absolute top-0 end-0 m-2 btn-favorite"
+        style="width: 35px; height: 35px; padding: 0;" data-id="{{this._id}}">
+        <i
+          class="bi {{#if this.isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}} d-flex justify-content-center align-items-center h-100"></i>
+      </button>
       {{/if}}
 
       <div class="card-body d-flex flex-column">
@@ -57,7 +55,7 @@
         {{/if}}
 
         <!-- Action buttons for each recipe -->
-        {{#if (eq ../user.role 'admin')}}
+        {{#if this.canEdit}}
         <div class="mt-auto">
           <!-- Link to the edit page for this recipe -->
           <a href="/recipes/edit/{{this._id}}" class="btn btn-primary btn-sm">Edit</a>

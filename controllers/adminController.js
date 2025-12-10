@@ -47,10 +47,10 @@ exports.renderCreateUserPage = (req, res) => {
  */
 exports.createUser = async (req, res) => {
   // Get the user's information from the form
-  const { username, email, password, role } = req.body;
+  const { name, email, password, role } = req.body;
   try {
     // Create a new user with the information
-    const newUser = await User.create({ username, email, password, role });
+    const newUser = await User.create({ name, email, password, role });
 
     if (req.accepts('html', 'json') === 'json') {
       return res.status(201).json({ message: "User has been created successfully.", user: newUser });
@@ -116,9 +116,9 @@ exports.updateUser = async (req, res) => {
     }
 
     // Get the updated information from the form
-    const { username, email, role } = req.body;
+    const { name, email, role } = req.body;
     // Update the user's information in the database
-    const updatedUser = await User.findByIdAndUpdate(req.params.id, { username, email, role }, { new: true });
+    const updatedUser = await User.findByIdAndUpdate(req.params.id, { name, email, role }, { new: true });
 
     if (req.accepts('html', 'json') === 'json') {
       return res.json({ message: "User has been updated successfully.", user: updatedUser });

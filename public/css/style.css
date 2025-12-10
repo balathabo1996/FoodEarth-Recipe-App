@@ -543,3 +543,49 @@ input:-webkit-autofill:active {
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
   color: #fff;
 }
+
+/* --- Meal Planner Styles --- */
+.card-header-planner {
+  background: var(--primary-dark);
+  color: #fff;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.meal-list-group-item {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-light);
+  margin-bottom: 5px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: background-color 0.2s;
+}
+
+.meal-list-group-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.meal-list-group-item a {
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+.meal-list-group-item a:hover {
+  color: var(--secondary-color);
+}
+
+/* --- Review Styles --- */
+.review-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+}
+
+.review-card .card-subtitle {
+  color: var(--secondary-color) !important;
+  font-weight: 600;
+}
+
+.review-card .text-muted {
+  color: #bbb !important;
+}

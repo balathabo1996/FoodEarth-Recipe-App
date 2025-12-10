@@ -1,68 +1,117 @@
 <!-- Page for searching recipes -->
-<h2>Search Recipes</h2>
+<div class="row justify-content-center mb-4">
+  <div class="col-md-8">
+    <div class="card p-3 shadow-lg" style="background: rgba(30, 30, 30, 0.85); backdrop-filter: blur(10px);">
+      <div class="card-body">
+        <h3 class="card-title text-center mb-4">Search Recipes</h3>
+        <form action="/recipes/search" method="POST">
+          <!-- Main Search Bar -->
+          <div class="mb-3">
+            <div class="input-group">
+              <span class="input-group-text bg-transparent text-white border-end-0"><i
+                  class="bi bi-search"></i></span>
+              <input type="text" id="name" class="form-control border-start-0" name="name"
+                placeholder="Search by title..." value="{{searchQuery}}" />
+            </div>
+          </div>
 
-<!-- Search form to find recipes by title -->
-<form action="/recipes/search" method="POST" class="mb-4">
-  <div class="input-group">
-    <input type="text" id="Name" class="form-control" name="name" placeholder="Search recipes by title..."
-      value="{{searchQuery}}" />
-    <button class="btn btn-primary" type="submit">Search</button>
-  </div>
+          <div class="row g-2">
+            <!-- Origin Country Filter -->
+            <div class="col-md-4">
+              <select class="form-select form-select-sm" id="originCountry" name="originCountry">
+                <option value="">All Countries</option>
+                {{#each origins}}
+                <option value="{{this}}" {{#if (eq this ../filters.originCountry)}}selected{{/if}}>{{this}}</option>
+                {{/each}}
+              </select>
+            </div>
 
-  <div class="row mt-3 g-3">
-    <div class="col-md-4">
-      <div class="input-group">
-        <span class="input-group-text"><i class="bi bi-clock"></i></span>
-        <input type="number" class="form-control" name="maxTime" placeholder="Max Prep Time (mins)"
-          value="{{filters.maxTime}}">
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="input-group">
-        <span class="input-group-text"><i class="bi bi-lightning"></i></span>
-        <input type="number" class="form-control" name="maxCalories" placeholder="Max Calories"
-          value="{{filters.maxCalories}}">
-      </div>
-    </div>
-    <div class="col-md-4 d-flex align-items-center">
-      <div class="form-check form-switch custom-switch">
-        <input class="form-check-input" type="checkbox" id="isVegetarian" name="isVegetarian" {{#if
-          filters.isVegetarian}}checked{{/if}}>
-        <label class="form-check-label" for="isVegetarian">Vegetarian Only <i
-            class="bi bi-flower1 text-success"></i></label>
+            <!-- Prep Time Filter -->
+            <div class="col-md-4">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-clock"></i></span>
+                <input type="number" id="maxTime" class="form-control" name="maxTime" placeholder="Max Mins"
+                  value="{{filters.maxTime}}">
+              </div>
+            </div>
+
+            <!-- Calories Filter -->
+            <div class="col-md-4">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-lightning"></i></span>
+                <input type="number" id="maxCalories" class="form-control" name="maxCalories" placeholder="Max Cals"
+                  value="{{filters.maxCalories}}">
+              </div>
+            </div>
+          </div>
+            
+          <div class="d-flex justify-content-between align-items-center mt-3">
+             <!-- Vegetarian Switch -->
+             <div class="form-check form-switch custom-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="isVegetarian" name="isVegetarian" {{#if
+                  filters.isVegetarian}}checked{{/if}}>
+                <label class="form-check-label small" for="isVegetarian">Vegetarian Only <i
+                    class="bi bi-flower1 text-success"></i></label>
+              </div>
+
+             <!-- Buttons -->
+              <div>
+                <a href="/recipes/search" class="btn btn-sm btn-outline-light me-1">Clear</a>
+                <button class="btn btn-sm btn-primary px-3" type="submit">Search</button>
+              </div>
+          </div>
+
+        </form>
       </div>
     </div>
   </div>
-</form>
+</div>
 
 <!-- Check if there are search results to display -->
-{{#if result}}
-<h3 class="mb-4">Search Results for "{{searchQuery}}":</h3>
-<div class="row">
+{{#if searched}}
+<hr class="my-5 glass-border">
+
+{{#if result.length}}
+<h2 class="mb-4">Search Results <small class="text-muted fs-5">({{result.length}} found)</small></h2>
+<div class="row row-cols-1 row-cols-md-3 g-4">
   <!-- Loop through each recipe in the search result -->
   {{#each result}}
-  <div class="col-md-4 mb-4">
-    <div class="card h-100">
-      <!-- Recipe image, clickable to open modal with details -->
+  <div class="col">
+    <div class="card h-100 recipe-card shadow-sm">
+      <!-- Recipe image -->
       <a href="#" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{this._id}}">
         <img src="{{this.image}}" class="card-img-top" alt="{{this.title}}" />
       </a>
+
+      <!-- Favorite Button -->
+      {{#if ../user}}
+      <button type="button"
+        class="btn btn-sm {{#if this.isFavorite}}btn-danger{{else}}btn-light{{/if}} rounded-circle shadow-sm position-absolute top-0 end-0 m-2 btn-favorite"
+        style="width: 35px; height: 35px; padding: 0;" data-id="{{this._id}}">
+        <i
+          class="bi {{#if this.isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}} d-flex justify-content-center align-items-center h-100"></i>
+      </button>
+      {{/if}}
+
       <div class="card-body d-flex flex-column">
         <h5 class="card-title">
-          <!-- Recipe title, clickable to open modal with details -->
           <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#recipeDetailModal"
             data-id="{{this._id}}">{{this.title}}</a>
         </h5>
-        <h6 class="card-subtitle mb-2 text-muted">{{this.originCountry}}</h6>
+        <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-globe"></i> {{this.originCountry}}</h6>
         <p class="card-text">
-          <strong>Calories:</strong>
-          {{this.nutrition.calories}}<br />
-          <!-- Display a badge if the recipe is vegetarian -->
-          {{#if this.isVegetarian}}<span class="badge badge-vegetarian">Vegetarian</span>{{/if}}
+          <small><i class="bi bi-fire"></i> {{this.nutrition.calories}} kcal</small>
         </p>
-        <!-- Action buttons for each recipe -->
-        {{#if (eq ../user.role 'admin')}}
-        <div class="mt-auto">
+         <div class="mt-auto">
+          {{#if this.isVegetarian}}<span class="badge badge-vegetarian mb-2">Vegetarian</span>{{/if}}
+          {{#if this.rating}}
+             <span class="badge bg-warning text-dark"><i class="bi bi-star-fill"></i> {{this.rating}}</span>
+          {{/if}}
+        </div>
+        
+        <!-- Action buttons for admins -->
+        {{#if this.canEdit}}
+        <div class="mt-3 border-top pt-2">
           <a href="/recipes/edit/{{this._id}}" class="btn btn-primary btn-sm">Edit</a>
           <form action="/recipes/delete/{{this._id}}" method="POST" class="d-inline">
             <button type="submit" class="btn btn-danger btn-sm"
@@ -75,11 +124,12 @@
   </div>
   {{/each}}
 </div>
+{{else}}
+<div class="alert alert-info text-center p-5">
+  <i class="bi bi-search display-1 mb-3 d-block"></i>
+  <h4>No recipes found matching your criteria.</h4>
+  <p>Try adjusting your search filters or browse all recipes.</p>
+  <a href="/recipes/list" class="btn btn-primary mt-3">View All Recipes</a>
+</div>
 {{/if}}
-
-<!-- Display a message if a search was performed but no results were found -->
-{{#if searched}}
-{{#unless result}}
-<div class="alert alert-warning">No recipes found matching your search.</div>
-{{/unless}}
 {{/if}}

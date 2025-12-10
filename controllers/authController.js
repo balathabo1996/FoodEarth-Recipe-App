@@ -17,8 +17,8 @@ const generateToken = (id) => {
 exports.registerUser = async (req, res) => {
   // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
-  // Get the username, email, and password from the form
-  const { username, email, password } = req.body;
+  // Get the name, email, and password from the form
+  const { name, email, password } = req.body;
 
   // If there are errors, show the register page again with an error message
   if (!errors.isEmpty()) {
@@ -26,20 +26,20 @@ exports.registerUser = async (req, res) => {
       title: "Register",
       active: { register: true },
       error_msg: errors.array()[0].msg,
-      username,
+      name,
       email,
     });
   }
 
   try {
     // Create a new user with the information and save them to the database
-    const newUser = await User.create({ username, email, password, role: "user" });
+    const newUser = await User.create({ name, email, password, role: "user" });
 
     // Check if client wants JSON
     if (req.accepts('html', 'json') === 'json') {
       return res.status(201).json({
         message: "User registered successfully",
-        user: { id: newUser._id, username: newUser.username, email: newUser.email }
+        user: { id: newUser._id, name: newUser.name, email: newUser.email }
       });
     }
 
@@ -94,7 +94,7 @@ exports.loginUser = async (req, res) => {
         return res.json({
           message: "Login successful",
           token,
-          user: { id: user._id, username: user.username, email: user.email }
+          user: { id: user._id, name: user.name, email: user.email }
         });
       }
 

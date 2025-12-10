@@ -11,7 +11,7 @@
     <table class="table table-dark table-striped table-hover">
       <thead>
         <tr>
-          <th>Username</th>
+          <th>Name</th>
           <th>Email</th>
           <th>Role</th>
           <th>Actions</th>
@@ -20,7 +20,7 @@
       <tbody>
         {{#each users}}
           <tr>
-            <td>{{this.username}}</td>
+            <td>{{this.name}}</td>
             <td>{{this.email}}</td>
             <!-- This displays the user's role as a badge. -->
             <td><span class="badge {{#if (eq this.role 'admin')}}bg-danger{{else}}bg-secondary{{/if}}">{{this.role}}</span></td>

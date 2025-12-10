@@ -99,7 +99,9 @@ app.use(async (req, res, next) => {
       // Get the user from the database
       const User = require("./models/user");
       // Make the user object available in the templates
-      res.locals.user = await User.findById(decoded.id).select("-password").lean();
+      const user = await User.findById(decoded.id).select("-password").lean();
+      res.locals.user = user;
+      req.user = user;
     } catch (error) {
       // If the token is invalid, set the user to null
       res.locals.user = null;

@@ -114,4 +114,59 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Handle Favorite Button Click (AJAX)
+    document.body.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.btn-favorite');
+        if (!btn) return;
+
+        e.preventDefault();
+        const recipeId = btn.getAttribute('data-id');
+        const icon = btn.querySelector('i');
+
+        try {
+            const response = await fetch(`/user/favorites/${recipeId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                // Toggle visual state based on server response or local toggle
+                if (data.isFavorite) {
+                    btn.classList.remove('btn-light', 'btn-outline-danger');
+                    btn.classList.add('btn-danger');
+                    if (icon) {
+                        icon.classList.remove('bi-heart');
+                        icon.classList.add('bi-heart-fill');
+                    }
+                } else {
+                    btn.classList.remove('btn-danger');
+                    btn.classList.add('btn-light');
+                    if (icon) {
+                        icon.classList.remove('bi-heart-fill');
+                        icon.classList.add('bi-heart');
+                    }
+
+                    // If on favorites page, remove the card
+                    if (document.querySelector('.page-favorites') || location.pathname.includes('/favorites')) {
+                        const cardCol = btn.closest('.col');
+                        if (cardCol) cardCol.remove();
+                        // Check if empty
+                        if (document.querySelectorAll('.recipe-card').length === 0) location.reload();
+                    }
+                }
+            } else {
+                if (response.status === 401 || response.status === 404) {
+                    window.location.href = '/login';
+                }
+            }
+        } catch (err) {
+            console.error('Error toggling favorite:', err);
+        }
+    });
 });
