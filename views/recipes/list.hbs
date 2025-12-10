@@ -34,6 +34,7 @@
           </p>
           
           <!-- Action buttons for each recipe -->
+          {{#if (eq ../user.role 'admin')}}
           <div class="mt-auto">
             <!-- Link to the edit page for this recipe -->
             <a href="/recipes/edit/{{this._id}}" class="btn btn-primary btn-sm">Edit</a>
@@ -43,6 +44,7 @@
               <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
             </form>
           </div>
+          {{/if}}
         </div>
       </div>
     </div>

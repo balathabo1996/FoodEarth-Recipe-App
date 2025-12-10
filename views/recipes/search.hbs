@@ -60,6 +60,7 @@
                 >Vegetarian</span>{{/if}}
             </p>
             <!-- Action buttons for each recipe -->
+            {{#if (eq ../user.role 'admin')}}
             <div class="mt-auto">
               <a
                 href="/recipes/edit/{{this._id}}"
@@ -77,6 +78,7 @@
                 >Delete</button>
               </form>
             </div>
+            {{/if}}
           </div>
         </div>
       </div>
