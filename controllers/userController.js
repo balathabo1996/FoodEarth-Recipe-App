@@ -179,3 +179,168 @@ exports.updatePassword = async (req, res) => {
       .render("profile", { title: "My Profile", error_msg: "Server error." });
   }
 };
+
+/**
+ * This function handles adding or removing a recipe from the user's favorites.
+ */
+exports.toggleFavorite = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    const recipeId = req.params.recipeId;
+
+    if (!user) {
+      if (req.accepts('html', 'json') === 'json') {
+        return res.status(404).json({ message: "User not found" });
+      }
+      return res.redirect("/login");
+    }
+
+    // Check if the recipe is already in favorites
+    const index = user.favorites.indexOf(recipeId);
+    if (index === -1) {
+      // Not in favorites, add it
+      user.favorites.push(recipeId);
+    } else {
+      // In favorites, remove it
+      user.favorites.splice(index, 1);
+    }
+
+    await user.save();
+
+    if (req.accepts('html', 'json') === 'json') {
+      const isFavorite = user.favorites.includes(recipeId);
+      return res.json({
+        message: isFavorite ? "Added to favorites" : "Removed from favorites",
+        isFavorite
+      });
+    }
+
+    // Redirect back to the page the user came from
+    const referer = req.get('Referer');
+    if (referer) {
+      res.redirect(referer);
+    } else {
+      res.redirect(`/recipes/view/${recipeId}`);
+    }
+  } catch (err) {
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(500).json({ message: "Server error" });
+    }
+    console.error("Toggle Favorite Error:", err);
+    res.redirect("/");
+  }
+};
+
+/**
+ * This function shows the user's favorite recipes.
+ */
+exports.getFavorites = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate("favorites").lean();
+    if (!user) {
+      return res.redirect("/login");
+    }
+
+    res.render("user/favorites", {
+      title: "My Favorite Recipes",
+      favorites: user.favorites,
+      active: { favorites: true },
+      pageClass: "page-favorites",
+    });
+  } catch (err) {
+    console.error("Get Favorites Error:", err);
+    res.redirect("/");
+  }
+};
+
+/**
+ * This function renders the meal planner page.
+ */
+exports.getMealPlan = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate("mealPlan.recipe").lean();
+    if (!user) {
+      return res.redirect("/login");
+    }
+
+    // Organize the meal plan for the view
+    // Structure: { "Monday": { "Breakfast": [recipes], "Lunch": [recipes]... } }
+    const planner = {
+      Monday: { Breakfast: [], Lunch: [], Dinner: [] },
+      Tuesday: { Breakfast: [], Lunch: [], Dinner: [] },
+      Wednesday: { Breakfast: [], Lunch: [], Dinner: [] },
+      Thursday: { Breakfast: [], Lunch: [], Dinner: [] },
+      Friday: { Breakfast: [], Lunch: [], Dinner: [] },
+      Saturday: { Breakfast: [], Lunch: [], Dinner: [] },
+      Sunday: { Breakfast: [], Lunch: [], Dinner: [] },
+    };
+
+    if (user.mealPlan) {
+      user.mealPlan.forEach(item => {
+        if (planner[item.day] && planner[item.day][item.mealType]) {
+          planner[item.day][item.mealType].push(item);
+        }
+      });
+    }
+
+    // Fetch favorites to allow adding them to the plan
+    const favorites = user.favorites ? await require("../models/recipe").find({ _id: { $in: user.favorites } }).lean() : [];
+
+    res.render("user/meal_planner", {
+      title: "My Meal Planner",
+      planner,
+      favorites,
+      active: { profile: true },
+      pageClass: "page-planner",
+    });
+  } catch (err) {
+    console.error("Get Meal Plan Error:", err);
+    res.redirect("/");
+  }
+};
+
+/**
+ * This function adds a recipe to the meal plan.
+ */
+exports.addToMealPlan = async (req, res) => {
+  try {
+    const { day, mealType, recipeId } = req.body;
+    const user = await User.findById(req.user._id);
+
+    if (!user) return res.redirect("/login");
+
+    // Add to meal plan
+    user.mealPlan.push({
+      day,
+      mealType,
+      recipe: recipeId
+    });
+
+    await user.save();
+    res.redirect("/user/planner");
+  } catch (err) {
+    console.error("Add to Meal Plan Error:", err);
+    res.redirect("/user/planner?error=server_error");
+  }
+};
+
+/**
+ * This function removes a recipe from the meal plan.
+ */
+exports.removeFromMealPlan = async (req, res) => {
+  try {
+    const itemId = req.params.itemId;
+    const user = await User.findById(req.user._id);
+
+    if (!user) return res.redirect("/login");
+
+    // Filter out the item to remove
+    user.mealPlan = user.mealPlan.filter(item => item._id.toString() !== itemId);
+
+    await user.save();
+    res.redirect("/user/planner");
+  } catch (err) {
+    console.error("Remove from Meal Plan Error:", err);
+    res.redirect("/user/planner?error=server_error");
+  }
+};

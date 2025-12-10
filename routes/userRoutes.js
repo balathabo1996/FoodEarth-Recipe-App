@@ -10,6 +10,11 @@ const {
   updateUsername,
   updateEmail,
   updatePassword,
+  toggleFavorite,
+  getFavorites,
+  getMealPlan,
+  addToMealPlan,
+  removeFromMealPlan,
 } = require("../controllers/userController");
 // Import the authentication middleware to protect the routes
 const { protect } = require("../middleware/authMiddleware");
@@ -55,6 +60,17 @@ router.post(
   ],
   updatePassword
 );
+
+// Route to get user favorites
+router.get("/favorites", protect, getFavorites);
+
+// Route to toggle a favorite
+router.post("/favorites/:recipeId", protect, toggleFavorite);
+
+// Meal Planner Routes
+router.get("/planner", protect, getMealPlan);
+router.post("/planner", protect, addToMealPlan);
+router.post("/planner/remove/:itemId", protect, removeFromMealPlan);
 
 // Export the router to be used in other files
 module.exports = router;

@@ -20,10 +20,18 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, minlength: 6 },
     // The user's role, which can be either "user" or "admin"
     role: { type: String, enum: ["user", "admin"], default: "user" },
+    // The user's favorite recipes
+    favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: "Recipe" }],
+    // The user's meal plan
+    mealPlan: [{
+      day: { type: String, required: true }, // Monday, Tuesday, etc.
+      mealType: { type: String, required: true, enum: ['Breakfast', 'Lunch', 'Dinner'] },
+      recipe: { type: mongoose.Schema.Types.ObjectId, ref: "Recipe" }
+    }],
   },
-  { 
+  {
     // Automatically add timestamps for when the user was created and updated
-    timestamps: true 
+    timestamps: true
   }
 );
 

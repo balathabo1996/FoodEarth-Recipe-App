@@ -3,54 +3,78 @@
 
 <!-- Filter buttons to show all, vegetarian, or non-vegetarian recipes -->
 <div class="mb-4">
-    <button class="btn btn-outline-light filter-btn active" data-filter="all">All</button>
-    <button class="btn btn-outline-light filter-btn" data-filter="veg">Vegetarian</button>
-    <button class="btn btn-outline-light filter-btn" data-filter="non-veg">Non-Vegetarian</button>
+  <button class="btn btn-outline-light filter-btn active" data-filter="all">All</button>
+  <button class="btn btn-outline-light filter-btn" data-filter="veg">Vegetarian</button>
+  <button class="btn btn-outline-light filter-btn" data-filter="non-veg">Non-Vegetarian</button>
+  <a href="/recipes/search" class="btn btn-primary ms-2"><i class="bi bi-sliders"></i> Advanced Filters</a>
 </div>
 
 <!-- Grid of recipe cards -->
 <div class="row">
   <!-- Loop through each recipe in the 'recipes' array -->
   {{#each recipes}}
-    <!-- Recipe card with vegetarian/non-vegetarian classes for filtering -->
-    <div class="col-md-4 mb-4 recipe-card {{#if this.isVegetarian}}is-veg{{else}}is-non-veg{{/if}}">
-      <div class="card h-100">
-        <!-- Recipe image, clickable to open modal with details -->
-        <a href="#" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{this._id}}">
-          <img src="{{this.image}}" class="card-img-top" alt="{{this.title}}">
-        </a>
-        
-        <div class="card-body d-flex flex-column">
-          <h5 class="card-title">
-            <!-- Recipe title, clickable to open modal with details -->
-            <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{this._id}}">{{this.title}}</a>
-          </h5>
-          <h6 class="card-subtitle mb-2 text-muted">{{this.originCountry}}</h6>
-          
-          <p class="card-text">
-            <strong>Calories:</strong> {{this.nutrition.calories}}<br>
-            <!-- Display a badge if the recipe is vegetarian -->
-            {{#if this.isVegetarian}}<span class="badge badge-vegetarian">Vegetarian</span>{{/if}}
-          </p>
-          
-          <!-- Action buttons for each recipe -->
-          {{#if (eq ../user.role 'admin')}}
-          <div class="mt-auto">
-            <!-- Link to the edit page for this recipe -->
-            <a href="/recipes/edit/{{this._id}}" class="btn btn-primary btn-sm">Edit</a>
-            
-            <!-- Form to delete the recipe, with a confirmation prompt -->
-            <form action="/recipes/delete/{{this._id}}" method="POST" class="d-inline">
-              <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
-            </form>
-          </div>
-          {{/if}}
+  <!-- Recipe card with vegetarian/non-vegetarian classes for filtering -->
+  <div class="col-md-4 mb-4 recipe-card {{#if this.isVegetarian}}is-veg{{else}}is-non-veg{{/if}}">
+    <div class="card h-100">
+      <!-- Recipe image, clickable to open modal with details -->
+      <a href="#" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{this._id}}">
+        <img src="{{this.image}}" class="card-img-top" alt="{{this.title}}">
+      </a>
+      <!-- Favorite Button -->
+      {{#if ../user}}
+      <form action="/user/favorites/{{this._id}}" method="POST" class="position-absolute top-0 end-0 m-2">
+        <button type="submit"
+          class="btn btn-sm {{#if this.isFavorite}}btn-danger{{else}}btn-light{{/if}} rounded-circle shadow-sm"
+          style="width: 35px; height: 35px; padding: 0;">
+          <i
+            class="bi {{#if this.isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}} d-flex justify-content-center align-items-center h-100"></i>
+        </button>
+      </form>
+      {{/if}}
+
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">
+          <!-- Recipe title, clickable to open modal with details -->
+          <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#recipeDetailModal"
+            data-id="{{this._id}}">{{this.title}}</a>
+        </h5>
+        <h6 class="card-subtitle mb-2 text-muted">{{this.originCountry}}</h6>
+
+        <p class="card-text">
+          <strong>Calories:</strong> {{this.nutrition.calories}}<br>
+          <!-- Display a badge if the recipe is vegetarian -->
+          {{#if this.isVegetarian}}<span class="badge badge-vegetarian">Vegetarian</span>{{/if}}
+        </p>
+
+        {{#if this.randomReview}}
+        <div class="mt-2 pt-2 border-top">
+          <small class="text-muted">
+            <strong>Recent Review:</strong>
+            <span class="text-warning">★ {{this.randomReview.rating}}</span>
+            <i class="d-block text-truncate">"{{this.randomReview.comment}}"</i>
+          </small>
         </div>
+        {{/if}}
+
+        <!-- Action buttons for each recipe -->
+        {{#if (eq ../user.role 'admin')}}
+        <div class="mt-auto">
+          <!-- Link to the edit page for this recipe -->
+          <a href="/recipes/edit/{{this._id}}" class="btn btn-primary btn-sm">Edit</a>
+
+          <!-- Form to delete the recipe, with a confirmation prompt -->
+          <form action="/recipes/delete/{{this._id}}" method="POST" class="d-inline">
+            <button type="submit" class="btn btn-danger btn-sm"
+              onclick="return confirm('Are you sure?')">Delete</button>
+          </form>
+        </div>
+        {{/if}}
       </div>
     </div>
+  </div>
   <!-- If no recipes are found, display a message -->
   {{else}}
-    <p>No recipes found.</p>
+  <p>No recipes found.</p>
   {{/each}}
 </div>
 

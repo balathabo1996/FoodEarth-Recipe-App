@@ -1,5 +1,6 @@
 // Import the Recipe model to interact with the database
 const Recipe = require("../models/recipe");
+const Review = require("../models/review");
 
 /**
  * This function renders the homepage and displays a random recipe.
@@ -37,6 +38,33 @@ exports.allRecipes = async (req, res, next) => {
       .skip(perPage * page - perPage)
       .limit(perPage)
       .lean();
+
+    // Loop through each recipe and find a random review
+    for (const recipe of recipes) {
+      // Get one random review for this recipe
+      const randomReview = await Review.aggregate([
+        { $match: { recipe: recipe._id } },
+        { $sample: { size: 1 } },
+      ]);
+
+      // If a review was found, add it to the recipe object
+      if (randomReview.length > 0) {
+        // We need to populate the user manually since aggregate returns raw objects
+        const User = require("../models/user");
+        const user = await User.findById(randomReview[0].user).select("username").lean();
+        randomReview[0].user = user;
+        recipe.randomReview = randomReview[0];
+      }
+
+      // Check if user has favorited this recipe
+      if (req.user) {
+        const User = require("../models/user");
+        const user = await User.findById(req.user._id);
+        if (user && user.favorites.includes(recipe._id)) {
+          recipe.isFavorite = true;
+        }
+      }
+    }
 
     const count = await Recipe.countDocuments();
     const pageCount = Math.ceil(count / perPage);
@@ -122,6 +150,19 @@ exports.showByOrigin = async (req, res, next) => {
   const country = req.params.country;
   // Get all the recipes from that country
   const recipes = await Recipe.find({ originCountry: country }).lean();
+
+  // Check favorites
+  if (req.user) {
+    const User = require("../models/user");
+    const user = await User.findById(req.user._id);
+    if (user) {
+      recipes.forEach(recipe => {
+        if (user.favorites.includes(recipe._id)) {
+          recipe.isFavorite = true;
+        }
+      });
+    }
+  }
   // Show the list of recipes
   res.render("recipes/list", {
     title: `Recipes from ${country}`,
@@ -135,12 +176,45 @@ exports.showByOrigin = async (req, res, next) => {
  */
 exports.searchByName = async (req, res) => {
   // Get the name to search for from the form
-  const query = req.body.name;
+  const query = req.body.name || "";
+  const { maxTime, maxCalories, isVegetarian } = req.body;
+
   try {
-    // Find all the recipes that have that name
-    const results = await Recipe.find({
-      title: { $regex: query, $options: "i" },
-    }).lean();
+    const searchCriteria = {};
+
+    // Name search (regex)
+    if (query) {
+      searchCriteria.title = { $regex: query, $options: "i" };
+    }
+
+    // Advanced filters
+    if (maxTime) {
+      searchCriteria.prepTimeMinutes = { $lte: Number(maxTime) };
+    }
+
+    if (maxCalories) {
+      searchCriteria["nutrition.calories"] = { $lte: Number(maxCalories) };
+    }
+
+    if (isVegetarian === "on") {
+      searchCriteria.isVegetarian = true;
+    }
+
+    // Find all the recipes that match the criteria
+    const results = await Recipe.find(searchCriteria).lean();
+
+    // Check favorites
+    if (req.user) {
+      const User = require("../models/user");
+      const user = await User.findById(req.user._id);
+      if (user) {
+        results.forEach(recipe => {
+          if (user.favorites.includes(recipe._id)) {
+            recipe.isFavorite = true;
+          }
+        });
+      }
+    }
 
     // Show the search results
     if (req.accepts('html', 'json') === 'json') {
@@ -152,6 +226,11 @@ exports.searchByName = async (req, res) => {
       result: results,
       searched: true,
       searchQuery: query,
+      filters: {
+        maxTime,
+        maxCalories,
+        isVegetarian: isVegetarian === "on"
+      },
       active: { search: true },
       pageClass: "page-search",
     });
@@ -268,6 +347,12 @@ exports.viewRecipe = async (req, res, next) => {
       return res.status(404).send("Recipe not found");
     }
 
+    // Fetch reviews for this recipe
+    const reviews = await Review.find({ recipe: recipe._id })
+      .populate("user", "username")
+      .sort({ createdAt: -1 }); // Newest first
+
+    // Create a URL that can be used to share the recipe
     // Create a URL that can be used to share the recipe
     const shareUrl = `${req.protocol}://${req.get("host")}/recipes/view/${req.params.id
       }`;
@@ -276,15 +361,27 @@ exports.viewRecipe = async (req, res, next) => {
     const isAjax = req.headers["x-requested-with"] === "XMLHttpRequest";
 
     if (req.accepts('html', 'json') === 'json') {
-      return res.json(recipe);
+      return res.json({ recipe, reviews });
+    }
+
+    // Check if the user has favorited this recipe
+    let isFavorite = false;
+    if (req.user) {
+      const User = require("../models/user");
+      const user = await User.findById(req.user._id);
+      if (user && user.favorites.includes(recipe._id)) {
+        isFavorite = true;
+      }
     }
 
     // Show the recipe details
     res.render("recipes/view", {
       title: recipe.title,
       recipe,
+      reviews: reviews.map((r) => r.toObject()),
       shareUrl,
-      layout: !isAjax,
+      isFavorite,
+      layout: isAjax ? false : "main",
     });
   } catch (err) {
     // If something goes wrong, show an error

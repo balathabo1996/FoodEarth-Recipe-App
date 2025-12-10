@@ -1,0 +1,149 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My <span class="text-primary">Meal Planner</span></h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMealModal">
+        <i class="bi bi-plus-lg"></i> Plan a Meal
+    </button>
+</div>
+
+<!-- Meal Planner Grid -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {{#each planner}}
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0 text-center">{{@key}}</h5>
+            </div>
+            <div class="card-body">
+
+                <!-- Breakfast -->
+                <h6 class="text-secondary border-bottom pb-1"><i class="bi bi-sunrise"></i> Breakfast</h6>
+                {{#if this.Breakfast.length}}
+                <ul class="list-group list-group-flush mb-3">
+                    {{#each this.Breakfast}}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <a href="/recipes/view/{{this.recipe._id}}" class="text-decoration-none text-dark text-truncate"
+                            style="max-width: 70%;">
+                            {{this.recipe.title}}
+                        </a>
+                        <form action="/user/planner/remove/{{this._id}}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm text-danger border-0 bg-transparent p-0"><i
+                                    class="bi bi-x-circle"></i></button>
+                        </form>
+                    </li>
+                    {{/each}}
+                </ul>
+                {{else}}
+                <p class="text-muted small mb-3"><i>No breakfast planned</i></p>
+                {{/if}}
+
+                <!-- Lunch -->
+                <h6 class="text-secondary border-bottom pb-1"><i class="bi bi-sun"></i> Lunch</h6>
+                {{#if this.Lunch.length}}
+                <ul class="list-group list-group-flush mb-3">
+                    {{#each this.Lunch}}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <a href="/recipes/view/{{this.recipe._id}}" class="text-decoration-none text-dark text-truncate"
+                            style="max-width: 70%;">
+                            {{this.recipe.title}}
+                        </a>
+                        <form action="/user/planner/remove/{{this._id}}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm text-danger border-0 bg-transparent p-0"><i
+                                    class="bi bi-x-circle"></i></button>
+                        </form>
+                    </li>
+                    {{/each}}
+                </ul>
+                {{else}}
+                <p class="text-muted small mb-3"><i>No lunch planned</i></p>
+                {{/if}}
+
+                <!-- Dinner -->
+                <h6 class="text-secondary border-bottom pb-1"><i class="bi bi-moon"></i> Dinner</h6>
+                {{#if this.Dinner.length}}
+                <ul class="list-group list-group-flush mb-3">
+                    {{#each this.Dinner}}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <a href="/recipes/view/{{this.recipe._id}}" class="text-decoration-none text-dark text-truncate"
+                            style="max-width: 70%;">
+                            {{this.recipe.title}}
+                        </a>
+                        <form action="/user/planner/remove/{{this._id}}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm text-danger border-0 bg-transparent p-0"><i
+                                    class="bi bi-x-circle"></i></button>
+                        </form>
+                    </li>
+                    {{/each}}
+                </ul>
+                {{else}}
+                <p class="text-muted small mb-3"><i>No dinner planned</i></p>
+                {{/if}}
+
+            </div>
+        </div>
+    </div>
+    {{/each}}
+</div>
+
+<!-- Add Meal Modal -->
+<div class="modal fade" id="addMealModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add to Meal Plan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/user/planner" method="POST">
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Day</label>
+                        <select class="form-select" name="day" required>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Meal Type</label>
+                        <select class="form-select" name="mealType" required>
+                            <option value="Breakfast">Breakfast</option>
+                            <option value="Lunch">Lunch</option>
+                            <option value="Dinner">Dinner</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Recipe (From Favorites)</label>
+                        {{#if favorites.length}}
+                        <select class="form-select" name="recipeId" required>
+                            {{#each favorites}}
+                            <option value="{{this._id}}">{{this.title}}</option>
+                            {{/each}}
+                        </select>
+                        <div class="form-text">Only your saved recipes appear here. <a href="/recipes/list">Browse
+                                recipes</a> to save more.</div>
+                        {{else}}
+                        <div class="alert alert-warning">
+                            You have no saved recipes to plan! <a href="/recipes/list">Go save some recipes first.</a>
+                        </div>
+                        {{/if}}
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    {{#if favorites.length}}
+                    <button type="submit" class="btn btn-primary">Add to Plan</button>
+                    {{else}}
+                    <button type="button" class="btn btn-primary" disabled>Add to Plan</button>
+                    {{/if}}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

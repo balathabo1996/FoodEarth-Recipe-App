@@ -39,6 +39,10 @@ app.engine(
       // A helper function to check if two values are equal
       eq: (a, b) => a === b,
     },
+    runtimeOptions: {
+      allowProtoPropertiesByDefault: true,
+      allowProtoMethodsByDefault: true,
+    },
   })
 );
 app.set("view engine", "hbs");
@@ -130,6 +134,9 @@ app.use((req, res, next) => {
     res.locals.success_msg = "User has been updated successfully.";
   } else if (message === "user_deleted") {
     res.locals.success_msg = "User has been deleted successfully.";
+  } else if (message === "review_added") {
+    res.locals.success_msg =
+      "Thank you for your valuable feedback and reviews";
   }
 
   // Set the error message based on the error query parameter
@@ -144,6 +151,8 @@ app.use((req, res, next) => {
     res.locals.error_msg = "Administrators cannot edit other admin accounts.";
   } else if (error === "cannot_delete_admin") {
     res.locals.error_msg = "You cannot delete another admin account.";
+  } else if (error === "server_error") {
+    res.locals.error_msg = "An unexpected error occurred. Please try again.";
   }
 
   // Continue to the next middleware
@@ -179,6 +188,10 @@ app.use("/api/recipes", recipeRoutes);
 
 // Use the admin routes
 app.use("/admin", adminRoutes);
+
+// Use the review routes
+const reviewRoutes = require("./routes/reviewRoutes");
+app.use("/reviews", reviewRoutes);
 
 // Use the recipe routes for the public views
 app.use("/recipes", recipeRoutes);

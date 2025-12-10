@@ -1,19 +1,25 @@
 <!-- Page to display a single recipe's details -->
-<h2>{{recipe.title}}</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>{{recipe.title}}</h2>
+  {{#if user}}
+  <form action="/user/favorites/{{recipe._id}}" method="POST" style="display:inline;">
+    <button type="submit" class="btn {{#if isFavorite}}btn-danger{{else}}btn-outline-danger{{/if}}">
+      <i class="bi {{#if isFavorite}}bi-heart-fill{{else}}bi-heart{{/if}}"></i>
+      {{#if isFavorite}}Saved{{else}}Save{{/if}}
+    </button>
+  </form>
+  {{/if}}
+</div>
 
 <div class="card">
   <div class="card-body">
     <div class="row">
       <!-- Left column for the recipe image -->
       <div class="col-md-5">
-        <img
-          src="{{recipe.image}}"
-          alt="{{recipe.title}}"
-          class="img-fluid rounded mb-3"
-        />
+        <img src="{{recipe.image}}" alt="{{recipe.title}}" class="img-fluid rounded mb-3" />
         <!-- Display a badge if the recipe is vegetarian -->
         {{#if recipe.isVegetarian}}
-          <span class="badge badge-vegetarian fs-6">Vegetarian</span>
+        <span class="badge badge-vegetarian fs-6">Vegetarian</span>
         {{/if}}
       </div>
 
@@ -22,13 +28,13 @@
         <h4>{{recipe.originCountry}}</h4>
         <div class="mb-3">
           {{#if recipe.prepTimeMinutes}}
-            <span class="badge bg-info text-dark me-2">Prep Time:
-              {{recipe.prepTimeMinutes}}
-              mins</span>
+          <span class="badge bg-info text-dark me-2">Prep Time:
+            {{recipe.prepTimeMinutes}}
+            mins</span>
           {{/if}}
           {{#if recipe.rating}}
-            <span class="badge bg-warning text-dark">Rating:
-              {{recipe.rating}}/5</span>
+          <span class="badge bg-warning text-dark">Rating:
+            {{recipe.rating}}/5</span>
           {{/if}}
         </div>
         <hr />
@@ -46,7 +52,7 @@
         <ul class="list-group list-group-flush mb-3">
           <!-- Loop through each ingredient -->
           {{#each recipe.ingredients}}
-            <li class="list-group-item bg-transparent">{{this}}</li>
+          <li class="list-group-item bg-transparent">{{this}}</li>
           {{/each}}
         </ul>
       </div>
@@ -63,21 +69,77 @@
       <h5>Share this Recipe</h5>
       <div class="d-flex flex-wrap gap-2">
         <!-- Links to share the recipe on different platforms -->
-        <a
-          href="https://www.facebook.com/sharer/sharer.php?u={{shareUrl}}"
-          target="_blank"
-          class="btn btn-sm btn-facebook"
-        ><i class="bi bi-facebook"></i></a>
-        <a
-          href="https://twitter.com/intent/tweet?url={{shareUrl}}&text=Check out this recipe: {{recipe.title}}"
-          target="_blank"
-          class="btn btn-sm btn-twitter"
-        ><i class="bi bi-twitter"></i></a>
-        <a
-          href="https://pinterest.com/pin/create/button/?url={{shareUrl}}&media={{recipe.image}}&description={{recipe.title}}"
-          target="_blank"
-          class="btn btn-sm btn-pinterest"
-        ><i class="bi bi-pinterest"></i></a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{shareUrl}}" target="_blank"
+          class="btn btn-sm btn-facebook"><i class="bi bi-facebook"></i></a>
+        <a href="https://twitter.com/intent/tweet?url={{shareUrl}}&text=Check out this recipe: {{recipe.title}}"
+          target="_blank" class="btn btn-sm btn-twitter"><i class="bi bi-twitter"></i></a>
+        <a href="https://pinterest.com/pin/create/button/?url={{shareUrl}}&media={{recipe.image}}&description={{recipe.title}}"
+          target="_blank" class="btn btn-sm btn-pinterest"><i class="bi bi-pinterest"></i></a>
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="mt-5 pt-3 border-top">
+      <h3>Reviews & Feedback</h3>
+
+      <!-- Display success/error messages for reviews -->
+      {{#if success_msg}}
+      <div class="alert alert-success">{{success_msg}}</div>
+      {{/if}}
+      {{#if error_msg}}
+      <div class="alert alert-danger">{{error_msg}}</div>
+      {{/if}}
+
+      <!-- Review Form -->
+      {{#if user}}
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Leave a Review</h5>
+          <form action="/reviews/{{recipe._id}}" method="POST">
+            <div class="mb-3">
+              <label for="rating" class="form-label">Rating</label>
+              <select name="rating" id="rating" class="form-select" required>
+                <option value="" disabled selected>Select a rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="comment" class="form-label">Your Comment</label>
+              <textarea name="comment" id="comment" class="form-control" rows="3" required
+                placeholder="Share your thoughts about this recipe..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+          </form>
+        </div>
+      </div>
+      {{else}}
+      <div class="alert alert-warning">
+        Please <a href="/login">login</a> to leave a review.
+      </div>
+      {{/if}}
+
+      <!-- Display Existing Reviews -->
+      <div class="reviews-list">
+        {{#if reviews.length}}
+        {{#each reviews}}
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="card-subtitle text-muted">{{this.user.username}}</h6>
+              <span class="badge bg-primary">{{this.rating}} / 5</span>
+            </div>
+            <p class="card-text">{{this.comment}}</p>
+            <small class="text-muted">{{this.createdAt}}</small>
+          </div>
+        </div>
+        {{/each}}
+        {{else}}
+        <p class="text-muted">No reviews yet. Be the first to review!</p>
+        {{/if}}
       </div>
     </div>
   </div>
