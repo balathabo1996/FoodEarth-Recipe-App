@@ -138,6 +138,9 @@
 
 <!-- Pagination Controls -->
 {{#if pagination.pageCount}}
+<!-- Pagination Controls -->
+<!-- We use 'pagination.baseUrl' passed from the controller to preserve search filters (e.g. ?name=pizza&) -->
+{{#if pagination.pageCount}}
 <nav aria-label="Search navigation" class="mt-4">
   <ul class="pagination justify-content-center">
     <!-- First Page Link -->

@@ -126,6 +126,7 @@ exports.searchRecipes = async (req, res) => {
   const { maxTime, maxCalories, isVegetarian, originCountry, minRating } = req.query;
 
   // Pagination setup
+  // Pagination setup: 9 items per page, default to page 1
   const perPage = 9;
   const page = parseInt(req.query.page) || 1;
 
@@ -170,6 +171,8 @@ exports.searchRecipes = async (req, res) => {
     }
 
     if (minRating) {
+      // User requested "Exact" rating matching behavior (e.g. selecting "4 Stars" shows 4.0 to 4.9)
+      // Since ratings are floats, we use a range query: [rating, rating + 1)
       const ratingVal = Number(minRating);
       if (ratingVal === 5) {
         searchCriteria.rating = 5;
@@ -213,8 +216,10 @@ exports.searchRecipes = async (req, res) => {
       };
     });
 
-    // Reconstruct query string for pagination links
-    // We remove 'page' from the current query so we can append the new page number
+    // -- QUERY STRING RECONSTRUCTION --
+    // We need to rebuild the current URL parameters (like name=pizza&minRating=4)
+    // so that the pagination links ("Next", "First") include them.
+    // We remove the current 'page' param so we can append the new one in the view.
     const queryParams = new URLSearchParams(req.query);
     queryParams.delete('page');
     const queryString = queryParams.toString();
@@ -298,11 +303,15 @@ exports.showByOrigin = async (req, res, next) => {
   const page = parseInt(req.query.page) || 1;
 
   try {
+    // -- PAGINATION LOGIC --
+    // Calculate skip/limit
+    // perPage is set to 9 recipes per page
     const recipes = await Recipe.find({ originCountry: country })
-      .skip(perPage * page - perPage)
-      .limit(perPage)
+      .skip(perPage * page - perPage) // Skip records from previous pages
+      .limit(perPage)                 // Limit to perPage count
       .lean();
 
+    // Get total count for calculating total pages
     const count = await Recipe.countDocuments({ originCountry: country });
     const pageCount = Math.ceil(count / perPage);
 
@@ -326,6 +335,7 @@ exports.showByOrigin = async (req, res, next) => {
       }
     }
 
+    // Generate array of page objects for the view (e.g. [{number: 1, isCurrent: true}, ...])
     const pages = Array.from({ length: pageCount }, (_, i) => {
       const pageNumber = i + 1;
       return {
