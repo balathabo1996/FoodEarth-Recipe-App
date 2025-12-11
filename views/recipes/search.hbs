@@ -17,7 +17,7 @@
 
           <div class="row g-2">
             <!-- Origin Country Filter -->
-            <div class="col-md-4">
+            <div class="col-6 col-md-3">
               <select class="form-select form-select-sm" id="originCountry" name="originCountry">
                 <option value="">All Countries</option>
                 {{#each origins}}
@@ -27,7 +27,7 @@
             </div>
 
             <!-- Prep Time Filter -->
-            <div class="col-md-4">
+            <div class="col-6 col-md-3">
               <div class="input-group input-group-sm">
                 <span class="input-group-text"><i class="bi bi-clock"></i></span>
                 <input type="number" id="maxTime" class="form-control" name="maxTime" placeholder="Max Mins"
@@ -36,12 +36,23 @@
             </div>
 
             <!-- Calories Filter -->
-            <div class="col-md-4">
+            <div class="col-6 col-md-3">
               <div class="input-group input-group-sm">
                 <span class="input-group-text"><i class="bi bi-lightning"></i></span>
                 <input type="number" id="maxCalories" class="form-control" name="maxCalories" placeholder="Max Cals"
                   value="{{filters.maxCalories}}">
               </div>
+            </div>
+
+             <!-- Min Rating Filter -->
+            <div class="col-6 col-md-3">
+              <select class="form-select form-select-sm" id="minRating" name="minRating">
+                <option value="">Any Rating</option>
+                <option value="5" {{#if (eq filters.minRating '5')}}selected{{/if}}>5 Stars</option>
+                <option value="4" {{#if (eq filters.minRating '4')}}selected{{/if}}>4 Stars</option>
+                <option value="3" {{#if (eq filters.minRating '3')}}selected{{/if}}>3 Stars</option>
+                <option value="2" {{#if (eq filters.minRating '2')}}selected{{/if}}>2 Stars</option>
+              </select>
             </div>
           </div>
             

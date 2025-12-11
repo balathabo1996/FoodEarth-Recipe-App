@@ -189,8 +189,8 @@ exports.showByOrigin = async (req, res, next) => {
         }
 
         // Authorization check
-        const isOwner = recipe.user.toString() === req.user._id.toString();
-        const isAdmin = req.user.role === 'admin';
+        const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
+        const isAdmin = req.user.role && req.user.role.toLowerCase() === 'admin';
         if (isOwner || isAdmin) {
           recipe.canEdit = true;
         }
@@ -211,7 +211,7 @@ exports.showByOrigin = async (req, res, next) => {
 exports.searchByName = async (req, res) => {
   // Get the name to search for from the form
   const query = req.body.name || "";
-  const { maxTime, maxCalories, isVegetarian, originCountry } = req.body;
+  const { maxTime, maxCalories, isVegetarian, originCountry, minRating } = req.body;
 
   try {
     const searchCriteria = {};
@@ -236,6 +236,18 @@ exports.searchByName = async (req, res) => {
 
     if (originCountry) {
       searchCriteria.originCountry = originCountry;
+    }
+
+    if (minRating) {
+      // User requested "Exact" rating matching behavior (e.g. 4 shows 4.x but not 5)
+      // Since ratings are floats, we use a range: [rating, rating + 1)
+      const ratingVal = Number(minRating);
+      if (ratingVal === 5) {
+        // Special case for max rating
+        searchCriteria.rating = 5;
+      } else {
+        searchCriteria.rating = { $gte: ratingVal, $lt: ratingVal + 1 };
+      }
     }
 
     // Find all the recipes that match the criteria
@@ -278,7 +290,9 @@ exports.searchByName = async (req, res) => {
         maxTime,
         maxCalories,
         isVegetarian: isVegetarian === "on",
-        originCountry
+        isVegetarian: isVegetarian === "on",
+        originCountry,
+        minRating
       },
       active: { search: true },
       pageClass: "page-search",
