@@ -589,3 +589,70 @@ input:-webkit-autofill:active {
 .review-card .text-muted {
   color: #bbb !important;
 }
+
+/* --- Responsive Design / Media Queries --- */
+
+/* Tablet and smaller */
+@media (max-width: 991px) {
+  .hero-section h1 {
+    font-size: 3rem;
+  }
+}
+
+/* Mobile landscape and smaller */
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 3rem 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .hero-section h1 {
+    font-size: 2.5rem;
+  }
+
+  .hero-section p {
+    font-size: 1.1rem;
+  }
+
+  .navbar-brand-text {
+    font-size: 1.3rem;
+  }
+
+  h2 {
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 576px) {
+  .container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .card-img-top {
+    height: 200px;
+    /* Slightly shorter images on mobile */
+  }
+
+  .hero-section h1 {
+    font-size: 2rem;
+  }
+
+  .btn {
+    width: 100%;
+    /* Full width buttons on mobile are easier to tap */
+    margin-bottom: 0.5rem;
+  }
+
+  .d-flex.gap-2 {
+    flex-direction: column;
+  }
+
+  .filter-btn {
+    width: auto;
+    /* Keep filter buttons auto width but wrap if needed */
+    margin-bottom: 0.5rem;
+  }
+}

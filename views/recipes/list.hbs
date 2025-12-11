@@ -14,7 +14,7 @@
   <!-- Loop through each recipe in the 'recipes' array -->
   {{#each recipes}}
   <!-- Recipe card with vegetarian/non-vegetarian classes for filtering -->
-  <div class="col-md-4 mb-4 recipe-card {{#if this.isVegetarian}}is-veg{{else}}is-non-veg{{/if}}">
+  <div class="col-12 col-sm-6 col-lg-4 mb-4 recipe-card {{#if this.isVegetarian}}is-veg{{else}}is-non-veg{{/if}}">
     <div class="card h-100">
       <!-- Recipe image, clickable to open modal with details -->
       <a href="#" data-bs-toggle="modal" data-bs-target="#recipeDetailModal" data-id="{{this._id}}">
