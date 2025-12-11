@@ -4,7 +4,7 @@
     <div class="card p-3 shadow-lg" style="background: rgba(30, 30, 30, 0.85); backdrop-filter: blur(10px);">
       <div class="card-body">
         <h3 class="card-title text-center mb-4">Search Recipes</h3>
-        <form action="/recipes/search" method="POST">
+        <form action="/recipes/search" method="GET">
           <!-- Main Search Bar -->
           <div class="mb-3">
             <div class="input-group">
@@ -135,6 +135,49 @@
   </div>
   {{/each}}
 </div>
+
+<!-- Pagination Controls -->
+{{#if pagination.pageCount}}
+<nav aria-label="Search navigation" class="mt-4">
+  <ul class="pagination justify-content-center">
+    <!-- First Page Link -->
+    <li class="page-item {{#unless pagination.hasPrevPage}}disabled{{/unless}}">
+      <a class="page-link" href="/recipes/search{{pagination.baseUrl}}page=1" aria-label="First">
+        <span aria-hidden="true">&laquo;</span>
+      </a>
+    </li>
+
+    <!-- Previous Page Link -->
+    <li class="page-item {{#unless pagination.hasPrevPage}}disabled{{/unless}}">
+      <a class="page-link" href="/recipes/search{{pagination.baseUrl}}page={{pagination.prevPage}}" aria-label="Previous">
+        <span aria-hidden="true">&lsaquo;</span>
+      </a>
+    </li>
+
+    <!-- Current Page Indicator -->
+    <li class="page-item active">
+      <span class="page-link">
+        {{pagination.currentPage}}
+      </span>
+    </li>
+
+    <!-- Next Page Link -->
+    <li class="page-item {{#unless pagination.hasNextPage}}disabled{{/unless}}">
+      <a class="page-link" href="/recipes/search{{pagination.baseUrl}}page={{pagination.nextPage}}" aria-label="Next">
+        <span aria-hidden="true">&rsaquo;</span>
+      </a>
+    </li>
+
+    <!-- Last Page Link -->
+    <li class="page-item {{#unless pagination.hasNextPage}}disabled{{/unless}}">
+      <a class="page-link" href="/recipes/search{{pagination.baseUrl}}page={{pagination.pageCount}}" aria-label="Last">
+        <span aria-hidden="true">&raquo;</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+{{/if}}
+
 {{else}}
 <div class="alert alert-info text-center p-5">
   <i class="bi bi-search display-1 mb-3 d-block"></i>

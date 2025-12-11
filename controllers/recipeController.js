@@ -116,25 +116,146 @@ exports.allRecipes = async (req, res, next) => {
 
 
 /**
- * This function shows the search page.
+ * This function handles searching for recipes (GET request).
+ * If no query params, shows empty search page.
+ * If query params, performs search and returns results.
  */
-exports.renderSearchPage = async (req, res) => {
+exports.searchRecipes = async (req, res) => {
+  // Use req.query for GET requests
+  const query = req.query.name || "";
+  const { maxTime, maxCalories, isVegetarian, originCountry, minRating } = req.query;
+
+  // Pagination setup
+  const perPage = 9;
+  const page = parseInt(req.query.page) || 1;
+
   try {
-    // Get distinct countries for the dropdown
     const origins = await Recipe.distinct("originCountry").sort();
 
-    // Show the search page
+    // If no search parameters are present (and it's not a pagination link for an empty search), just render the page
+    const hasSearch = query || maxTime || maxCalories || isVegetarian || originCountry || minRating;
+
+    if (!hasSearch) {
+      return res.render("recipes/search", {
+        title: "Search Recipe",
+        result: null,
+        origins,
+        active: { search: true },
+        pageClass: "page-search",
+      });
+    }
+
+    const searchCriteria = {};
+
+    // Name search (regex)
+    if (query) {
+      searchCriteria.title = { $regex: query, $options: "i" };
+    }
+
+    // Advanced filters
+    if (maxTime) {
+      searchCriteria.prepTimeMinutes = { $lte: Number(maxTime) };
+    }
+
+    if (maxCalories) {
+      searchCriteria["nutrition.calories"] = { $lte: Number(maxCalories) };
+    }
+
+    if (isVegetarian === "on") {
+      searchCriteria.isVegetarian = true;
+    }
+
+    if (originCountry) {
+      searchCriteria.originCountry = originCountry;
+    }
+
+    if (minRating) {
+      const ratingVal = Number(minRating);
+      if (ratingVal === 5) {
+        searchCriteria.rating = 5;
+      } else {
+        searchCriteria.rating = { $gte: ratingVal, $lt: ratingVal + 1 };
+      }
+    }
+
+    // Find all the recipes that match the criteria with pagination
+    const results = await Recipe.find(searchCriteria)
+      .skip(perPage * page - perPage)
+      .limit(perPage)
+      .lean();
+
+    const count = await Recipe.countDocuments(searchCriteria);
+    const pageCount = Math.ceil(count / perPage);
+
+    // Check favorites and permissions
+    if (req.user) {
+      const user = req.user;
+      if (user && user.favorites) {
+        results.forEach(recipe => {
+          if (user.favorites.some(id => id.toString() === recipe._id.toString())) {
+            recipe.isFavorite = true;
+          }
+
+          const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
+          const isAdmin = req.user.role === 'admin';
+          if (isOwner || isAdmin) {
+            recipe.canEdit = true;
+          }
+        });
+      }
+    }
+
+    const pages = Array.from({ length: pageCount }, (_, i) => {
+      const pageNumber = i + 1;
+      return {
+        number: pageNumber,
+        isCurrent: pageNumber === page,
+      };
+    });
+
+    // Reconstruct query string for pagination links
+    // We remove 'page' from the current query so we can append the new page number
+    const queryParams = new URLSearchParams(req.query);
+    queryParams.delete('page');
+    const queryString = queryParams.toString();
+    const paginationBaseUrl = queryString ? `?${queryString}&` : '?';
+
+
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ results, pagination: { pageCount, currentPage: page } });
+    }
+
     res.render("recipes/search", {
-      title: "Search Recipe",
-      result: null,
-      origins, // Pass origins to the view
+      title: "Search Results",
+      result: results,
+      searched: true,
+      searchQuery: query,
+      origins,
+      filters: {
+        maxTime,
+        maxCalories,
+        isVegetarian: isVegetarian === "on",
+        originCountry,
+        minRating
+      },
+      pagination: {
+        pageCount,
+        currentPage: page,
+        hasPrevPage: page > 1,
+        prevPage: page - 1,
+        hasNextPage: page < pageCount,
+        nextPage: page + 1,
+        pages,
+        baseUrl: paginationBaseUrl // Pass base URL for pagination
+      },
       active: { search: true },
       pageClass: "page-search",
     });
   } catch (err) {
+    // If something goes wrong, show an error
     res.render("recipes/search", {
       title: "Search Recipe",
-      error: "Error loading search page.",
+      error: "Error searching recipes",
       active: { search: true },
     });
   }
@@ -169,40 +290,68 @@ exports.listOrigins = async (req, res, next) => {
 };
 
 /**
- * This function shows all the recipes from a specific country.
+ * This function shows all the recipes from a specific country with pagination.
  */
 exports.showByOrigin = async (req, res, next) => {
-  // Get the country name from the URL
   const country = req.params.country;
-  // Get all the recipes from that country
-  const recipes = await Recipe.find({ originCountry: country }).lean();
+  const perPage = 9;
+  const page = parseInt(req.query.page) || 1;
 
-  // Check favorites
-  // Check favorites and permissions
-  if (req.user) {
-    const User = require("../models/user");
-    const user = await User.findById(req.user._id);
-    if (user) {
-      recipes.forEach(recipe => {
-        if (user.favorites.some(id => id.toString() === recipe._id.toString())) {
-          recipe.isFavorite = true;
-        }
+  try {
+    const recipes = await Recipe.find({ originCountry: country })
+      .skip(perPage * page - perPage)
+      .limit(perPage)
+      .lean();
 
-        // Authorization check
-        const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
-        const isAdmin = req.user.role && req.user.role.toLowerCase() === 'admin';
-        if (isOwner || isAdmin) {
-          recipe.canEdit = true;
-        }
-      });
+    const count = await Recipe.countDocuments({ originCountry: country });
+    const pageCount = Math.ceil(count / perPage);
+
+    // Check favorites and permissions
+    if (req.user) {
+      const User = require("../models/user");
+      const user = await User.findById(req.user._id);
+      if (user) {
+        recipes.forEach(recipe => {
+          if (user.favorites.some(id => id.toString() === recipe._id.toString())) {
+            recipe.isFavorite = true;
+          }
+
+          // Authorization check
+          const isOwner = recipe.user && recipe.user.toString() === req.user._id.toString();
+          const isAdmin = req.user.role && req.user.role.toLowerCase() === 'admin';
+          if (isOwner || isAdmin) {
+            recipe.canEdit = true;
+          }
+        });
+      }
     }
+
+    const pages = Array.from({ length: pageCount }, (_, i) => {
+      const pageNumber = i + 1;
+      return {
+        number: pageNumber,
+        isCurrent: pageNumber === page,
+      };
+    });
+
+    // Show the list of recipes
+    res.render("recipes/list", {
+      title: `Recipes from ${country}`,
+      recipes,
+      pagination: {
+        pageCount,
+        currentPage: page,
+        hasPrevPage: page > 1,
+        prevPage: page - 1,
+        hasNextPage: page < pageCount,
+        nextPage: page + 1,
+        pages,
+      },
+      pageClass: "page-list",
+    });
+  } catch (err) {
+    next(err);
   }
-  // Show the list of recipes
-  res.render("recipes/list", {
-    title: `Recipes from ${country}`,
-    recipes,
-    pageClass: "page-list",
-  });
 };
 
 /**

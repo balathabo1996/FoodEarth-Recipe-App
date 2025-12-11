@@ -18,10 +18,8 @@ router.get("/origins", checkUser, recipeController.listOrigins);
 // This route shows all the recipes from a specific country
 router.get("/origin/:country", checkUser, recipeController.showByOrigin);
 
-// This route shows the search page
-router.get("/search", checkUser, recipeController.renderSearchPage);
-// This route handles the searching of recipes by name
-router.post("/search", checkUser, recipeController.searchByName);
+// This route handles searching recipes (GET for shareable/paginated URLs)
+router.get("/search", checkUser, recipeController.searchRecipes);
 
 // This route shows the page where a user can create a new recipe
 router.get("/create", protect, recipeController.renderCreatePage);
