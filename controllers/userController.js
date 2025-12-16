@@ -9,6 +9,10 @@ const { validationResult } = require("express-validator");
  */
 exports.renderProfilePage = (req, res) => {
   // Show the profile page
+  if (req.accepts('html', 'json') === 'json') {
+    return res.json({ user: req.user });
+  }
+
   res.render("profile", {
     title: "My Profile",
     active: { profile: true },
@@ -24,7 +28,7 @@ exports.updateName = async (req, res) => {
   // Check if there are any errors in the information the user entered
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(400).json({ message: errors.array()[0].msg });
     }
     return res.status(400).render("profile", {
@@ -45,7 +49,7 @@ exports.updateName = async (req, res) => {
     // Save the user to the database
     await user.save();
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ message: "Your name has been updated successfully", user: { name: user.name } });
     }
 
@@ -53,7 +57,7 @@ exports.updateName = async (req, res) => {
     res.redirect("/user/profile?message=username_updated");
   } catch (err) {
     // If something goes wrong, show an error message
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(500).json({ message: "Server error." });
     }
     res
@@ -90,7 +94,7 @@ exports.updateEmail = async (req, res) => {
       // Save the updated user to the database
       await user.save();
 
-      if (req.accepts('html', 'json') === 'json') {
+      if (req.accepts('json', 'html') === 'json') {
         return res.json({ message: "Email updated successfully", user: { email: user.email } });
       }
 
@@ -112,7 +116,7 @@ exports.updateEmail = async (req, res) => {
       });
     }
     // If something else goes wrong, show an error message
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(500).json({ message: "Server error. Please try again." });
     }
     res.status(500).render("profile", {
@@ -150,7 +154,7 @@ exports.updatePassword = async (req, res) => {
       // Save the updated user to the database
       await user.save();
 
-      if (req.accepts('html', 'json') === 'json') {
+      if (req.accepts('json', 'html') === 'json') {
         return res.json({ message: "Password updated successfully" });
       }
 
@@ -165,7 +169,7 @@ exports.updatePassword = async (req, res) => {
     }
   } catch (err) {
     // If something goes wrong, show an error message
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(500).json({ message: "Server error." });
     }
     res
@@ -183,7 +187,7 @@ exports.toggleFavorite = async (req, res) => {
     const recipeId = req.params.recipeId;
 
     if (!user) {
-      if (req.accepts('html', 'json') === 'json') {
+      if (req.accepts('json', 'html') === 'json') {
         return res.status(404).json({ message: "User not found" });
       }
       return res.redirect("/login");
@@ -206,7 +210,7 @@ exports.toggleFavorite = async (req, res) => {
 
     await user.save();
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       const isFavorite = user.favorites.some(id => id.toString() === recipeId);
       return res.json({
         message: isFavorite ? "Added to favorites" : "Removed from favorites",
@@ -222,7 +226,7 @@ exports.toggleFavorite = async (req, res) => {
       res.redirect(`/recipes/view/${recipeId}`);
     }
   } catch (err) {
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(500).json({ message: "Server error" });
     }
     console.error("Toggle Favorite Error:", err);
@@ -238,6 +242,10 @@ exports.getFavorites = async (req, res) => {
     const user = await User.findById(req.user._id).populate("favorites").lean();
     if (!user) {
       return res.redirect("/login");
+    }
+
+    if (req.accepts('json', 'html') === 'json') {
+      return res.json({ favorites: user.favorites });
     }
 
     res.render("user/favorites", {
@@ -285,6 +293,10 @@ exports.getMealPlan = async (req, res) => {
     // Fetch favorites to allow adding them to the plan
     const favorites = user.favorites ? await require("../models/recipe").find({ _id: { $in: user.favorites } }).lean() : [];
 
+    if (req.accepts('json', 'html') === 'json') {
+      return res.json({ planner });
+    }
+
     res.render("user/meal_planner", {
       title: "My Meal Planner",
       planner,
@@ -293,6 +305,9 @@ exports.getMealPlan = async (req, res) => {
       pageClass: "page-planner",
     });
   } catch (err) {
+    if (req.accepts('json', 'html') === 'json') {
+      return res.status(500).json({ message: "Server error" });
+    }
     console.error("Get Meal Plan Error:", err);
     res.redirect("/");
   }
@@ -306,7 +321,12 @@ exports.addToMealPlan = async (req, res) => {
     const { day, mealType, recipeId } = req.body;
     const user = await User.findById(req.user._id);
 
-    if (!user) return res.redirect("/login");
+    if (!user) {
+      if (req.accepts('json', 'html') === 'json') {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      return res.redirect("/login");
+    }
 
     // Add to meal plan
     user.mealPlan.push({
@@ -316,8 +336,15 @@ exports.addToMealPlan = async (req, res) => {
     });
 
     await user.save();
+
+    if (req.accepts('json', 'html') === 'json') {
+      return res.json({ message: "Recipe added to meal plan", mealPlan: user.mealPlan });
+    }
     res.redirect("/user/planner");
   } catch (err) {
+    if (req.accepts('json', 'html') === 'json') {
+      return res.status(500).json({ message: "Server error" });
+    }
     console.error("Add to Meal Plan Error:", err);
     res.redirect("/user/planner?error=server_error");
   }
@@ -337,8 +364,14 @@ exports.removeFromMealPlan = async (req, res) => {
     user.mealPlan = user.mealPlan.filter(item => item._id.toString() !== itemId);
 
     await user.save();
+    if (req.accepts('html', 'json') === 'json') {
+      return res.json({ message: "Removed from meal plan" });
+    }
     res.redirect("/user/planner");
   } catch (err) {
+    if (req.accepts('html', 'json') === 'json') {
+      return res.status(500).json({ message: "Server error" });
+    }
     console.error("Remove from Meal Plan Error:", err);
     res.redirect("/user/planner?error=server_error");
   }

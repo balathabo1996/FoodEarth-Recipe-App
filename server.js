@@ -23,7 +23,15 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 // Serve static files from the public folder
+// Serve static files from the public folder
 app.use(express.static(path.join(__dirname, "public")));
+
+// --- Swagger Documentation ---
+const swaggerUi = require('swagger-ui-express');
+const swaggerDocs = require('./config/swagger');
+// Serve documentation at /api-docs
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+console.log('Swagger Docs available at http://localhost:8000/api-docs');
 
 // Set up the handlebars view engine
 app.engine(
@@ -92,12 +100,19 @@ process.on("SIGTERM", gracefulShutdown);
 // If valid, it decodes the user ID, fetches the user from MongoDB,
 // and attaches the user object to 'req.user' (for controllers) and 'res.locals.user' (for views).
 app.use(async (req, res, next) => {
-  // 1. Check for token in cookies
-  if (req.cookies.token) {
+  // 1. Check for token in cookies or Authorization header
+  let token = req.cookies.token;
+
+  // Check Authorization Header (Bearer Token)
+  if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+    token = req.headers.authorization.split(' ')[1];
+  }
+
+  if (token) {
     try {
       // 2. Verify and Decode the token
       const decoded = require("jsonwebtoken").verify(
-        req.cookies.token,
+        token,
         process.env.JWT_SECRET
       );
       // 3. Fetch User from Database (excluding password)
@@ -193,7 +208,14 @@ app.use("/recipes", recipeRoutes);
 
 // This middleware handles 404 errors
 app.use((req, res) => {
-  res.status(404).json({ error: "Route not found" });
+  if (req.accepts('json', 'html') === 'json') {
+    return res.status(404).json({ error: "Route not found" });
+  }
+  res.status(404).render("404", {
+    title: "Page Not Found",
+    layout: "main",
+    hideNavbar: true
+  });
 });
 
 // This is the global error handler

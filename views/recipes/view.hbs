@@ -74,15 +74,12 @@
     <!-- Social media sharing section -->
     <div class="mt-4 pt-3 border-top">
       <h5>Share this Recipe</h5>
-      <div class="d-flex flex-wrap gap-2">
-        <!-- Links to share the recipe on different platforms -->
-        <a href="https://www.facebook.com/sharer/sharer.php?u={{shareUrl}}" target="_blank"
-          class="btn btn-sm btn-facebook"><i class="bi bi-facebook"></i></a>
-        <a href="https://twitter.com/intent/tweet?url={{shareUrl}}&text=Check out this recipe: {{recipe.title}}"
-          target="_blank" class="btn btn-sm btn-twitter"><i class="bi bi-twitter"></i></a>
-        <a href="https://pinterest.com/pin/create/button/?url={{shareUrl}}&media={{recipe.image}}&description={{recipe.title}}"
-          target="_blank" class="btn btn-sm btn-pinterest"><i class="bi bi-pinterest"></i></a>
-      </div>
+      <button id="shareBtn" class="btn btn-share-gradient" 
+              onclick="openShareModal('{{shareUrl}}', '{{recipe.title}}', '{{recipe.image}}')"
+              data-title="{{recipe.title}}" 
+              data-url="{{shareUrl}}">
+        <i class="bi bi-share-fill me-2"></i>Share Recipe
+      </button>
     </div>
 
     <!-- Reviews Section -->
@@ -152,3 +149,4 @@
     </div>
   </div>
 </div>
+

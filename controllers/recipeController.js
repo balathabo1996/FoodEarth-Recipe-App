@@ -90,7 +90,7 @@ exports.allRecipes = async (req, res, next) => {
       };
     });
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ recipes, pagination: { pageCount, currentPage: page } });
     }
 
@@ -137,6 +137,9 @@ exports.searchRecipes = async (req, res) => {
     const hasSearch = query || maxTime || maxCalories || isVegetarian || originCountry || minRating;
 
     if (!hasSearch) {
+      if (req.accepts('json', 'html') === 'json') {
+        return res.json({ message: "Search endpoint", origins });
+      }
       return res.render("recipes/search", {
         title: "Search Recipe",
         result: null,
@@ -226,7 +229,7 @@ exports.searchRecipes = async (req, res) => {
     const paginationBaseUrl = queryString ? `?${queryString}&` : '?';
 
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ results, pagination: { pageCount, currentPage: page } });
     }
 
@@ -274,7 +277,7 @@ exports.listOrigins = async (req, res, next) => {
     // Get all the unique countries from the recipes and sort them alphabetically
     const origins = await Recipe.distinct("originCountry").sort();
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ origins });
     }
 
@@ -286,7 +289,7 @@ exports.listOrigins = async (req, res, next) => {
       pageClass: "page-origins",
     });
   } catch (err) {
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(500).json({ message: err.message });
     }
     // If something goes wrong, show an error
@@ -435,7 +438,7 @@ exports.searchByName = async (req, res) => {
     const origins = await Recipe.distinct("originCountry").sort();
 
     // Show the search results
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ results });
     }
 
@@ -470,6 +473,9 @@ exports.searchByName = async (req, res) => {
  * This function shows the page where you can create a new recipe.
  */
 exports.renderCreatePage = (req, res) => {
+  if (req.accepts('json', 'html') === 'json') {
+    return res.json({ message: "Render Create Recipe Page" });
+  }
   // Show the create page
   res.render("recipes/create", {
     title: "Create Recipe",
@@ -488,7 +494,7 @@ exports.createRecipe = async (req, res, next) => {
 
     // If it exists, show an error message
     if (exist) {
-      if (req.accepts('html', 'json') === 'json') {
+      if (req.accepts('json', 'html') === 'json') {
         return res.status(400).json({ message: "Recipe ID already exists!" });
       }
       return res.render("recipes/create", {
@@ -528,7 +534,7 @@ exports.createRecipe = async (req, res, next) => {
     // Save the new recipe to the database
     await newRecipe.save();
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(201).json({ message: "Recipe created successfully!", recipe: newRecipe });
     }
 
@@ -543,7 +549,7 @@ exports.createRecipe = async (req, res, next) => {
   } catch (err) {
     // If something goes wrong, show an error message
     console.log("Create Error:", err);
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(500).json({ message: "Error creating recipe: " + err.message });
     }
     res.render("recipes/create", {
@@ -582,7 +588,7 @@ exports.viewRecipe = async (req, res, next) => {
     // Check if the request is an AJAX request
     const isAjax = req.headers["x-requested-with"] === "XMLHttpRequest";
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ recipe, reviews });
     }
 
@@ -638,7 +644,14 @@ exports.renderEditPage = async (req, res, next) => {
     const isAdmin = req.user.role && req.user.role.toLowerCase() === 'admin';
 
     if (!isOwner && !isAdmin) {
+      if (req.accepts('json', 'html') === 'json') {
+        return res.status(403).json({ message: "Not authorized" });
+      }
       return res.redirect("/recipes/list?error=not_authorized");
+    }
+
+    if (req.accepts('json', 'html') === 'json') {
+      return res.json({ recipe });
     }
 
     // Show the edit page
@@ -708,7 +721,7 @@ exports.updateRecipe = async (req, res, next) => {
     // Update the recipe in the database
     const updatedRecipe = await Recipe.findByIdAndUpdate(id, updateData, { new: true });
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ message: "Recipe updated successfully", recipe: updatedRecipe });
     }
 
@@ -757,7 +770,7 @@ exports.deleteRecipe = async (req, res, next) => {
     // Delete the recipe
     await recipe.deleteOne();
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ message: "Recipe deleted successfully" });
     }
     // Go back to the list of recipes

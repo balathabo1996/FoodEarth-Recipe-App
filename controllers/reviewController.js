@@ -26,8 +26,15 @@ exports.addReview = async (req, res) => {
         // Update the recipe with the new average rating
         await Recipe.findByIdAndUpdate(recipeId, { rating: avgRating.toFixed(1) });
 
+        if (req.accepts('json', 'html') === 'json') {
+            return res.status(201).json({ message: "Review added successfully", newRating: avgRating.toFixed(1) });
+        }
+
         res.redirect(`/recipes/view/${recipeId}?message=review_added`);
     } catch (error) {
+        if (req.accepts('json', 'html') === 'json') {
+            return res.status(500).json({ message: "Server error" });
+        }
         console.error("Review submission error:", error);
         res.redirect(`/recipes/view/${req.params.recipeId}?error=server_error`);
     }

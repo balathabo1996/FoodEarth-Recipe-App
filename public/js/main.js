@@ -94,7 +94,8 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const response = await fetch(`/recipes/view/${recipeId}`, {
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'text/html'
                     }
                 });
                 if (!response.ok) throw new Error('Recipe not found');

@@ -20,7 +20,7 @@ exports.listUsers = async (req, res) => {
       return user;
     });
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ users });
     }
 
@@ -42,6 +42,9 @@ exports.listUsers = async (req, res) => {
  * It is only for admins.
  */
 exports.renderCreateUserPage = (req, res) => {
+  if (req.accepts('json', 'html') === 'json') {
+    return res.json({ message: "Render Create User Page" });
+  }
   // Show the page to create a new user
   res.render("admin/createUser", {
     title: "Create User",
@@ -62,7 +65,7 @@ exports.createUser = async (req, res) => {
     // Create a new user with the information
     const newUser = await User.create({ name, email, password, role });
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(201).json({ message: "User has been created successfully.", user: newUser });
     }
 
@@ -130,7 +133,7 @@ exports.updateUser = async (req, res) => {
     // Update the user's information in the database
     const updatedUser = await User.findByIdAndUpdate(req.params.id, { name, email, role }, { new: true });
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ message: "User has been updated successfully.", user: updatedUser });
     }
 
@@ -169,7 +172,7 @@ exports.deleteUser = async (req, res) => {
     // Delete the user from the database
     await userToDelete.deleteOne();
 
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.json({ message: "User has been deleted successfully." });
     }
 

@@ -1,0 +1,108 @@
+<div class="error-page-container">
+
+  <!-- Animated Floating Ingredients Background -->
+  <div class="particles">
+    <i class="bi bi-egg-fill"></i>
+    <i class="bi bi-cup-hot-fill"></i>
+    <i class="bi bi-apple"></i>
+    <i class="bi bi-basket-fill"></i>
+    <i class="bi bi-droplet-fill"></i>
+    <i class="bi bi-egg-fried"></i>
+  </div>
+
+  <div class="content-wrapper">
+    <!-- Glitch 404 -->
+    <div class="glitch-wrapper">
+      <h1 class="glitch" data-text="404">404</h1>
+    </div>
+
+    <!-- Main Icon -->
+    <div class="illustration-container animate-up delay-1">
+      <i
+        class="bi bi-egg-fried astronaut-float"
+        style="font-size: 10rem; color: #ffb74d; filter: drop-shadow(0 0 20px rgba(255, 167, 38, 0.4)); display: inline-block;"
+      ></i>
+    </div>
+
+    <div class="error-message">
+      <h2 class="animate-up delay-2">Kitchen Nightmare!</h2>
+      <p class="animate-up delay-3">
+        Oops! We burned this page.<br />
+        The recipe you are looking for hasn't been cooked yet.
+      </p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons animate-up delay-4">
+      <a href="/" class="btn-neon">
+        <i class="bi bi-house-door-fill me-2"></i>
+        Back to Kitchen
+      </a>
+      <a href="/recipes/list" class="btn-ghost">
+        <i class="bi bi-search me-2"></i>
+        Find Fresh Recipes
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* --- Page Container --- */ .error-page-container { position: fixed; top: 0;
+  left: 0; width: 100%; height: 100vh; /* Dark Kitchen Theme with Image */
+  background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.85)),
+  url('https://images.pexels.com/photos/1435735/pexels-photo-1435735.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+  background-size: cover; background-position: center; display: flex;
+  justify-content: center; align-items: center; overflow: hidden; z-index: 9999;
+  font-family: 'Poppins', sans-serif; color: #fff; } /* --- Content Wrapper ---
+  */ .content-wrapper { text-align: center; z-index: 2; position: relative;
+  padding: 3rem; background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(15px);
+  border-radius: 24px; border: 1px solid rgba(255, 167, 38, 0.2); /* Orange tint
+  border */ box-shadow: 0 0 60px rgba(0, 0, 0, 0.6); max-width: 650px; width:
+  90%; animation: modalEnter 0.8s cubic-bezier(0.19, 1, 0.22, 1) forwards; }
+  @keyframes modalEnter { from { opacity: 0; transform: scale(0.9)
+  translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } } /*
+  --- Glitch Text --- */ .glitch-wrapper { margin-bottom: 1rem; } .glitch {
+  font-size: 6rem; font-weight: 900; color: #fff; position: relative; display:
+  inline-block; letter-spacing: 5px; /* Orange and Red glitch for heat/fire
+  theme */ text-shadow: 2px 2px 0px #ff5722, -2px -2px 0px #ffb74d; } /* ---
+  Typography --- */ h2 { font-size: 2.5rem; margin-bottom: 1rem; font-weight:
+  700; background: -webkit-linear-gradient(#ffb74d, #ff5722);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; } p {
+  font-size: 1.2rem; color: #e0e0e0; line-height: 1.6; margin-bottom: 2.5rem; }
+  /* --- Illustration Animation --- */ .astronaut-float { animation: float 5s
+  ease-in-out infinite; margin-bottom: 1.5rem; } @keyframes float { 0%, 100% {
+  transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-15px)
+  rotate(10deg); } } /* --- Background Ingredients Particles --- */ .particles i
+  { position: absolute; color: rgba(255, 255, 255, 0.1); font-size: 2rem;
+  animation: move-particle 20s infinite linear; } .particles i:nth-child(1) {
+  top: 10%; left: 10%; font-size: 3rem; animation-duration: 25s; } /* Egg */
+  .particles i:nth-child(2) { top: 20%; left: 80%; font-size: 2.5rem;
+  animation-duration: 30s; animation-delay: -5s; } /* Cup */ .particles
+  i:nth-child(3) { top: 70%; left: 15%; font-size: 4rem; animation-duration:
+  22s; animation-delay: -2s; } /* Apple */ .particles i:nth-child(4) { top: 60%;
+  left: 90%; font-size: 3rem; animation-duration: 28s; } /* Basket */ .particles
+  i:nth-child(5) { top: 40%; left: 50%; font-size: 1.5rem; animation-duration:
+  15s; opacity: 0.05; } /* Droplet */ .particles i:nth-child(6) { top: 85%;
+  left: 60%; font-size: 2.5rem; animation-duration: 26s; animation-delay: -8s; }
+  /* Fried Egg */ @keyframes move-particle { 0% { transform: translateY(0)
+  rotate(0deg); } 100% { transform: translateY(-100vh) rotate(360deg); } } /*
+  --- Buttons --- */ .action-buttons { display: flex; flex-direction: column;
+  gap: 1rem; } @media(min-width: 500px) { .action-buttons { flex-direction: row;
+  justify-content: center; } } .btn-neon { position: relative; display:
+  inline-flex; align-items: center; justify-content: center; padding: 12px 30px;
+  color: #ff9800; /* Orange */ text-decoration: none; text-transform: uppercase;
+  font-weight: bold; letter-spacing: 1px; transition: 0.4s; border: 2px solid
+  #ff9800; border-radius: 50px; background: rgba(255, 152, 0, 0.1); }
+  .btn-neon:hover { background: #ff9800; color: #fff; box-shadow: 0 0 20px
+  rgba(255, 152, 0, 0.6); transform: translateY(-3px); } .btn-ghost { display:
+  inline-flex; align-items: center; justify-content: center; padding: 12px 30px;
+  color: #fff; text-decoration: none; text-transform: uppercase; font-weight:
+  bold; letter-spacing: 1px; border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 50px; transition: 0.3s; } .btn-ghost:hover { background: #fff;
+  color: #1a1a1a; transform: translateY(-3px); } /* --- Entrance Animations ---
+  */ .animate-up { opacity: 0; transform: translateY(20px); animation: fadeInUp
+  0.5s ease forwards; } .delay-1 { animation-delay: 0.1s; } .delay-2 {
+  animation-delay: 0.3s; } .delay-3 { animation-delay: 0.5s; } .delay-4 {
+  animation-delay: 0.7s; } @keyframes fadeInUp { to { opacity: 1; transform:
+  translateY(0); } }
+</style>

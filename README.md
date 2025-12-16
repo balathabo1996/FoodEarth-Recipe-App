@@ -75,7 +75,7 @@ FoodEarth/
 └── server.js           # App entry point
 ```
 
-## 🔌 API Endpoints
+## � API Endpoints
 
 ### 1. Authentication
 

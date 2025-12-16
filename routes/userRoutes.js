@@ -20,6 +20,18 @@ const {
 const { protect } = require("../middleware/authMiddleware");
 
 // This route shows the user's profile page
+/**
+ * @swagger
+ * /user/profile:
+ *   get:
+ *     summary: View user profile
+ *     tags: [User]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Rendered profile page
+ */
 router.get("/profile", protect, renderProfilePage);
 
 // This route handles the updating of the user's name
@@ -62,14 +74,101 @@ router.post(
 );
 
 // Route to get user favorites
+/**
+ * @swagger
+ * /user/favorites:
+ *   get:
+ *     summary: Get user favorite recipes
+ *     tags: [User]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: List of favorite recipes
+ *       401:
+ *         description: Unauthorized
+ *       500:
+ *         description: Internal Server Error
+ */
 router.get("/favorites", protect, getFavorites);
 
 // Route to toggle a favorite
+/**
+ * @swagger
+ * /user/favorites/{recipeId}:
+ *   post:
+ *     summary: Toggle favorite status for a recipe
+ *     tags: [User]
+ *     requestBody:
+ *       required: false
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: recipeId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Favorite toggled successfully
+ *       401:
+ *         description: Unauthorized
+ *       500:
+ *         description: Internal Server Error
+ */
 router.post("/favorites/:recipeId", protect, toggleFavorite);
 
 // Meal Planner Routes
+/**
+ * @swagger
+ * /user/planner:
+ *   get:
+ *     summary: Get meal plan
+ *     tags: [MealPlanner]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Rendered meal plan page
+ *       401:
+ *         description: Unauthorized
+ *       500:
+ *         description: Internal Server Error
+ */
 router.get("/planner", protect, getMealPlan);
+
+/**
+ * @swagger
+ * /user/planner:
+ *   post:
+ *     summary: Add recipe to meal plan
+ *     tags: [MealPlanner]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               recipeId:
+ *                  type: string
+ *               day:
+ *                  type: string
+ *               mealType:
+ *                  type: string
+ *     responses:
+ *       200:
+ *         description: Recipe added to plan
+ *       401:
+ *         description: Unauthorized
+ *       500:
+ *         description: Internal Server Error
+ */
 router.post("/planner", protect, addToMealPlan);
+
 router.post("/planner/remove/:itemId", protect, removeFromMealPlan);
 
 // Export the router to be used in other files

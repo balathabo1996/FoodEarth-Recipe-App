@@ -15,6 +15,9 @@ const generateToken = (id) => {
  * This function renders the login page.
  */
 exports.renderLoginPage = (req, res) => {
+  if (req.accepts('json', 'html') === 'json') {
+    return res.json({ message: "Render Login Page" });
+  }
   res.render("login", { title: "Login", active: { login: true } });
 };
 
@@ -22,6 +25,9 @@ exports.renderLoginPage = (req, res) => {
  * This function renders the register page.
  */
 exports.renderRegisterPage = (req, res) => {
+  if (req.accepts('json', 'html') === 'json') {
+    return res.json({ message: "Render Register Page" });
+  }
   res.render("register", {
     title: "Register",
     active: { register: true },
@@ -40,6 +46,9 @@ exports.registerUser = async (req, res) => {
 
   // If there are errors, show the register page again with an error message
   if (!errors.isEmpty()) {
+    if (req.accepts('json', 'html') === 'json') {
+      return res.status(400).json({ message: errors.array()[0].msg, errors: errors.array() });
+    }
     return res.status(400).render("register", {
       title: "Register",
       active: { register: true },
@@ -54,7 +63,7 @@ exports.registerUser = async (req, res) => {
     const newUser = await User.create({ name, email, password, role: "user" });
 
     // Check if client wants JSON
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(201).json({
         message: "User registered successfully",
         user: { id: newUser._id, name: newUser.name, email: newUser.email }
@@ -64,7 +73,7 @@ exports.registerUser = async (req, res) => {
     // Go to the login page with a success message
     res.redirect("/login?message=register_success");
   } catch (err) {
-    if (req.accepts('html', 'json') === 'json') {
+    if (req.accepts('json', 'html') === 'json') {
       return res.status(500).json({ message: err.message });
     }
     // If something goes wrong, show an error message
@@ -83,6 +92,9 @@ exports.loginUser = async (req, res) => {
 
   // If there are errors, show the login page again with an error message
   if (!errors.isEmpty()) {
+    if (req.accepts('json', 'html') === 'json') {
+      return res.status(400).json({ message: errors.array()[0].msg, errors: errors.array() });
+    }
     return res.status(400).render("login", {
       title: "Login",
       active: { login: true },
@@ -108,7 +120,7 @@ exports.loginUser = async (req, res) => {
       });
 
       // Check if client wants JSON
-      if (req.accepts('html', 'json') === 'json') {
+      if (req.accepts('json', 'html') === 'json') {
         return res.json({
           message: "Login successful",
           token,
@@ -120,7 +132,7 @@ exports.loginUser = async (req, res) => {
       res.redirect("/?message=login_success");
     } else {
       // If the user doesn't exist or the password is incorrect
-      if (req.accepts('html', 'json') === 'json') {
+      if (req.accepts('json', 'html') === 'json') {
         return res.status(401).json({ message: "Invalid email or password" });
       }
 

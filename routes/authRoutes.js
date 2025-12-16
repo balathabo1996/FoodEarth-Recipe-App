@@ -15,6 +15,40 @@ const User = require("../models/user");
 const router = express.Router();
 
 // This route handles the creation of a new user account
+/**
+ * @swagger
+ * /api/users/register:
+ *   post:
+ *     summary: Register a new user
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/x-www-form-urlencoded:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - email
+ *               - password
+ *               - confirmPassword
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *               confirmPassword:
+ *                 type: string
+ *     responses:
+ *       302:
+ *         description: Redirects to login on success
+ *       400:
+ *         description: Validation error (e.g. invalid email, passwords do not match)
+ *       500:
+ *         description: Internal Server Error
+ */
 router.post(
   "/register",
   [
@@ -49,6 +83,34 @@ router.post(
 );
 
 // This route logs in a user
+/**
+ * @swagger
+ * /api/users/login:
+ *   post:
+ *     summary: Login a user
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/x-www-form-urlencoded:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       302:
+ *         description: Redirects to dashboard/home on success
+ *       401:
+ *         description: Invalid credentials (password incorrect or user not found)
+ *       500:
+ *         description: Internal Server Error
+ */
 router.post(
   "/login",
   [
@@ -61,6 +123,18 @@ router.post(
 );
 
 // This route logs out a user
+/**
+ * @swagger
+ * /api/users/logout:
+ *   get:
+ *     summary: Logout current user
+ *     tags: [Auth]
+ *     responses:
+ *       302:
+ *         description: Redirects to login page
+ *       500:
+ *         description: Internal Server Error
+ */
 router.get("/logout", logoutUser);
 
 // Export the router to be used in other files
