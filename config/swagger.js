@@ -1,3 +1,12 @@
+// Suppress url.parse deprecation warning caused by json-schema-ref-parser within swagger-jsdoc
+const originalEmit = process.emit;
+process.emit = function (name, data, ...args) {
+    if (name === 'warning' && typeof data === 'object' && data.name === 'DeprecationWarning' && data.message.includes('url.parse')) {
+        return false;
+    }
+    return originalEmit.apply(process, arguments);
+};
+
 const swaggerJsDoc = require('swagger-jsdoc');
 
 const swaggerOptions = {
