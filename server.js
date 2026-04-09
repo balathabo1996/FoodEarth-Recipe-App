@@ -30,7 +30,14 @@ app.use(express.static(path.join(__dirname, "public")));
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocs = require('./config/swagger');
 // Serve documentation at /api-docs
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+const swaggerUiOptions = {
+  customCssUrl: 'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.3.0/swagger-ui.min.css',
+  customJs: [
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.3.0/swagger-ui-bundle.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.3.0/swagger-ui-standalone-preset.js'
+  ]
+};
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs, swaggerUiOptions));
 console.log('Swagger Docs available at http://localhost:8000/api-docs');
 
 // Set up the handlebars view engine
